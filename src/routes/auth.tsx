@@ -1,4 +1,5 @@
 import logoAsset from "@/assets/qubits-logo.png.asset.json";
+import { TURNSTILE_SITE_KEY, TurnstileWidget } from "@/components/auth/TurnstileWidget";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -42,6 +43,8 @@ function AuthPage() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [failures, setFailures] = useState(0);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaReset, setCaptchaReset] = useState(0);
   const [lockedUntil, setLockedUntil] = useState(0);
 
   // Already signed in: the calculator is the only destination.
@@ -78,18 +81,27 @@ function AuthPage() {
         return;
       }
     }
+    if (TURNSTILE_SITE_KEY && !captchaToken) {
+      setNotice("Please complete the security check and try again.");
+      return;
+    }
+    const captchaOptions = captchaToken ? { captchaToken } : {};
     setBusy(true);
     setNotice(null);
     try {
       if (mode === "signin") {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { error } = await supabase.auth.signInWithPassword({
+          email,
+          password,
+          options: captchaOptions,
+        });
         if (error) throw error;
         await navigate({ to: "/tools", search: { workflow: "assay-potency" } });
       } else if (mode === "signup") {
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: window.location.origin },
+          options: { emailRedirectTo: window.location.origin, ...captchaOptions },
         });
         if (error) throw error;
         if (data.session) {
@@ -101,6 +113,7 @@ function AuthPage() {
       } else {
         const { error } = await supabase.auth.resetPasswordForEmail(email, {
           redirectTo: `${window.location.origin}/reset-password`,
+          ...captchaOptions,
         });
         if (error) throw error;
         setNotice(
@@ -120,6 +133,9 @@ function AuthPage() {
       setNotice(friendlyError(error));
     } finally {
       setBusy(false);
+      // Tokens are single-use: ask for a fresh challenge after every attempt.
+      setCaptchaToken(null);
+      setCaptchaReset((count) => count + 1);
     }
   }
 
@@ -174,6 +190,7 @@ function AuthPage() {
                 ) : null}
               </div>
             ) : null}
+            <TurnstileWidget onToken={setCaptchaToken} resetKey={captchaReset} />
             <Button type="submit" className="w-full" disabled={busy}>
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
               {MODE_LABELS[mode]}
