@@ -66,7 +66,11 @@ function PrivacyPage() {
       <section className="space-y-2">
         <h2 className="text-xl font-semibold text-foreground">Contact</h2>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          {company.name}, {company.registeredAddress}.
+          {company.name}, {company.registeredAddress}. See our{" "}
+          <Link to="/contact" className="text-primary hover:underline">
+            contact page
+          </Link>{" "}
+          for how to reach us.
         </p>
       </section>
 

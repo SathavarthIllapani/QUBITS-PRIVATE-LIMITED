@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { routeTree } from "@/routeTree.gen";
 
 describe("Public routes", () => {
-  it.each(["/demo", "/formulas", "/privacy", "/terms"])("matches a page for %s", (path) => {
+  it.each(["/demo", "/formulas", "/privacy", "/terms", "/contact"])("matches a page for %s", (path) => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     const matches = router.matchRoutes(path);
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
