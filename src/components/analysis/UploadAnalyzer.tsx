@@ -11,6 +11,7 @@ import {
   FileDown,
   FileSpreadsheet,
   FileText,
+  History,
   Loader2,
   Radio,
   Sparkles,
@@ -51,6 +52,7 @@ import {
 } from "@/lib/analysis/functions";
 import { CALCULATORS, type CalculatorDef } from "@/lib/calculators/registry";
 import { canExport, exportRunToExcel, printRunAsPdf } from "@/lib/analysis/export";
+import { RunHistoryDialog } from "@/components/analysis/RunHistoryDialog";
 
 interface ReviewSelection {
   analysisId: string;
@@ -114,6 +116,7 @@ export function UploadAnalyzer() {
   const [analysis, setAnalysis] = useState<AnalysisDTO | null>(null);
   const [review, setReview] = useState<ReviewSelection | null>(null);
   const [cardResult, setCardResult] = useState<CalculatorCardResult | null>(null);
+  const [historyFor, setHistoryFor] = useState<AnalysisDTO | null>(null);
 
   const history = useQuery({
     queryKey: ["analyses"],
@@ -534,6 +537,16 @@ export function UploadAnalyzer() {
                         <Button
                           variant="ghost"
                           size="sm"
+                          className="h-8 w-8 p-0 text-muted-foreground"
+                          aria-label={`View change history for ${entry.fileName}`}
+                          title="Change history"
+                          onClick={() => setHistoryFor(entry)}
+                        >
+                          <History className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
                           className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive"
                           aria-label={`Delete ${entry.fileName}`}
                           onClick={() => deleteMutation.mutate(entry.id)}
@@ -549,6 +562,7 @@ export function UploadAnalyzer() {
           </div>
         )}
       </div>
+      <RunHistoryDialog entry={historyFor} onClose={() => setHistoryFor(null)} />
     </div>
   );
 }

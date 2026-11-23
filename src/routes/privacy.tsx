@@ -56,7 +56,9 @@ function PrivacyPage() {
         <h2 className="text-xl font-semibold text-foreground">Storage and deletion</h2>
         <p className="text-sm leading-relaxed text-muted-foreground">
           Data is stored with our database and storage provider (Supabase). Deleting a history entry
-          also deletes its uploaded file. To close your account or request deletion of your data,
+          removes its uploaded file and the run from your history. A tamper-evident audit record of
+          changes (including the values held when a run is deleted) is kept so that history stays
+          verifiable. To close your account or request deletion of your data,
           contact us using the details below.
         </p>
       </section>

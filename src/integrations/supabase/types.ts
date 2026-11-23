@@ -65,6 +65,48 @@ export type Database = {
         }
         Relationships: []
       }
+      analysis_revisions: {
+        Row: {
+          action: string
+          analysis_id: string
+          changed_at: string
+          changed_by: string | null
+          changed_fields: string[]
+          id: string
+          prev_hash: string | null
+          revision: number
+          row_hash: string
+          snapshot: Json
+          user_id: string
+        }
+        Insert: {
+          action: string
+          analysis_id: string
+          changed_at?: string
+          changed_by?: string | null
+          changed_fields?: string[]
+          id?: string
+          prev_hash?: string | null
+          revision: number
+          row_hash: string
+          snapshot: Json
+          user_id: string
+        }
+        Update: {
+          action?: string
+          analysis_id?: string
+          changed_at?: string
+          changed_by?: string | null
+          changed_fields?: string[]
+          id?: string
+          prev_hash?: string | null
+          revision?: number
+          row_hash?: string
+          snapshot?: Json
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
@@ -121,7 +163,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      verify_analysis_history: {
+        Args: { p_analysis_id: string }
+        Returns: {
+          first_bad_revision: number | null
+          intact: boolean
+          revisions: number
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never
