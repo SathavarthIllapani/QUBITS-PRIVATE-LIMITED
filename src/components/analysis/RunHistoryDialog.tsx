@@ -74,8 +74,10 @@ export function RunHistoryDialog({ entry, onClose }: RunHistoryDialogProps) {
                 <p className="flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
                   <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                   This history does not match its checksums
-                  {integrity.first_bad_revision ? ` (from entry ${integrity.first_bad_revision})` : ""}.
-                  Contact your administrator.
+                  {integrity.first_bad_revision
+                    ? ` (from entry ${integrity.first_bad_revision})`
+                    : ""}
+                  . Contact your administrator.
                 </p>
               )
             ) : null}

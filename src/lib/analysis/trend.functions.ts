@@ -53,9 +53,15 @@ const trendJsonSchema = jsonSchema<{
         type: "object",
         properties: {
           calculatorId: { type: "string" },
-          metric: { type: "string", description: "The value being commented on, e.g. 'Assay (as-is basis)' or 'RSD'." },
+          metric: {
+            type: "string",
+            description: "The value being commented on, e.g. 'Assay (as-is basis)' or 'RSD'.",
+          },
           severity: { type: "string", enum: ["normal", "watch", "unusual"] },
-          detail: { type: "string", description: "One or two sentences grounded in the provided numbers only." },
+          detail: {
+            type: "string",
+            description: "One or two sentences grounded in the provided numbers only.",
+          },
         },
         required: ["calculatorId", "metric", "severity", "detail"],
         additionalProperties: false,
@@ -66,7 +72,10 @@ const trendJsonSchema = jsonSchema<{
       items: {
         type: "object",
         properties: {
-          title: { type: "string", description: "Short label of a concrete laboratory follow-up check." },
+          title: {
+            type: "string",
+            description: "Short label of a concrete laboratory follow-up check.",
+          },
           detail: { type: "string", description: "What to do and which run(s) it concerns." },
         },
         required: ["title", "detail"],
@@ -158,7 +167,12 @@ function sanitizeReport(raw: unknown): { report: TrendReviewDTO["report"] | null
     ? value.flags
         .map((flag) => {
           if (flag == null || typeof flag !== "object") return null;
-          const f = flag as { calculatorId?: unknown; metric?: unknown; severity?: unknown; detail?: unknown };
+          const f = flag as {
+            calculatorId?: unknown;
+            metric?: unknown;
+            severity?: unknown;
+            detail?: unknown;
+          };
           if (typeof f.detail !== "string") return null;
           const severity = SEVERITIES.includes(f.severity as TrendSeverity)
             ? (f.severity as TrendSeverity)
@@ -185,7 +199,10 @@ function sanitizeReport(raw: unknown): { report: TrendReviewDTO["report"] | null
     : [];
   return {
     report: {
-      summary: typeof value.summary === "string" && value.summary.trim() ? value.summary.trim() : "Trend review complete.",
+      summary:
+        typeof value.summary === "string" && value.summary.trim()
+          ? value.summary.trim()
+          : "Trend review complete.",
       flags: flags.slice(0, 8),
       followUps: followUps.slice(0, 5),
     },
@@ -228,9 +245,7 @@ export const generateTrendReview = createServerFn({ method: "POST" })
     }
 
     const usedIds = candidates.map((candidate) => candidate.id);
-    const usedCalculators = [
-      ...new Set(candidates.map((candidate) => candidate.calculatorId)),
-    ];
+    const usedCalculators = [...new Set(candidates.map((candidate) => candidate.calculatorId))];
 
     let report: TrendReviewDTO["report"] | null = null;
     const apiKey = getAiApiKey();
@@ -283,10 +298,18 @@ export const generateTrendReview = createServerFn({ method: "POST" })
 
     if (insertError || !row) {
       console.error("Failed to save trend review:", insertError);
-      return { ok: false, error: "The trend analysis worked but could not be saved to your history." };
+      return {
+        ok: false,
+        error: "The trend analysis worked but could not be saved to your history.",
+      };
     }
 
-    const saved = row as { id: string; analysis_ids: string[]; report: unknown; created_at: string };
+    const saved = row as {
+      id: string;
+      analysis_ids: string[];
+      report: unknown;
+      created_at: string;
+    };
     const savedReport = sanitizeReport(saved.report).report ?? report;
     return {
       ok: true,
@@ -313,7 +336,12 @@ export const listTrendReviews = createServerFn({ method: "GET" })
     }
     const reviews: TrendReviewDTO[] = [];
     for (const row of data ?? []) {
-      const saved = row as { id: string; analysis_ids: unknown; report: unknown; created_at: string };
+      const saved = row as {
+        id: string;
+        analysis_ids: unknown;
+        report: unknown;
+        created_at: string;
+      };
       const { report } = sanitizeReport(saved.report);
       if (!report) continue;
       reviews.push({

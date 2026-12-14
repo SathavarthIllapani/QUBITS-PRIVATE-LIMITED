@@ -65,7 +65,7 @@ export function TrendReviewPanel() {
         },
         () => {
           void queryClient.invalidateQueries({ queryKey: ["trend-reviews"] });
-        }
+        },
       )
       .on(
         "postgres_changes",
@@ -76,7 +76,7 @@ export function TrendReviewPanel() {
         },
         () => {
           void queryClient.invalidateQueries({ queryKey: ["analyses"] });
-        }
+        },
       )
       .subscribe();
 
@@ -145,7 +145,10 @@ export function TrendReviewPanel() {
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <Badge variant="outline" className="shrink-0 border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+              <Badge
+                variant="outline"
+                className="shrink-0 border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+              >
                 <Radio className="mr-1 h-3 w-3 animate-pulse" /> Real-time active
               </Badge>
               <Badge variant="outline" className="shrink-0 border-primary/30 text-primary">
@@ -156,8 +159,8 @@ export function TrendReviewPanel() {
 
           {candidates.length === 0 ? (
             <p className="rounded-lg border border-border bg-secondary/40 px-4 py-3 text-sm text-muted-foreground">
-              No eligible runs yet. Review and save at least two assay & potency runs in the
-              “Upload &amp; analyse” tab, then come back here.
+              No eligible runs yet. Review and save at least two assay & potency runs in the “Upload
+              &amp; analyse” tab, then come back here.
             </p>
           ) : (
             <ul className="grid gap-2 sm:grid-cols-2">
@@ -227,8 +230,12 @@ export function TrendReviewPanel() {
             <div className="flex items-start gap-3">
               <TrendingUp className="mt-1 h-5 w-5 shrink-0 text-primary" />
               <div>
-                <h2 className="font-display text-lg font-semibold text-foreground">Trend summary</h2>
-                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{active.report.summary}</p>
+                <h2 className="font-display text-lg font-semibold text-foreground">
+                  Trend summary
+                </h2>
+                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                  {active.report.summary}
+                </p>
               </div>
             </div>
 
@@ -263,9 +270,14 @@ export function TrendReviewPanel() {
                 </h3>
                 <ul className="mt-2 flex flex-col gap-2">
                   {active.report.followUps.map((item, index) => (
-                    <li key={index} className="rounded-lg border border-border bg-secondary/40 px-3 py-2 text-sm">
+                    <li
+                      key={index}
+                      className="rounded-lg border border-border bg-secondary/40 px-3 py-2 text-sm"
+                    >
                       <span className="font-medium text-foreground">{item.title}</span>
-                      <span className="block leading-snug text-muted-foreground">{item.detail}</span>
+                      <span className="block leading-snug text-muted-foreground">
+                        {item.detail}
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -273,7 +285,8 @@ export function TrendReviewPanel() {
             ) : null}
 
             <p className="text-xs leading-snug text-muted-foreground">
-              Generated {new Date(active.createdAt).toLocaleString(undefined, {
+              Generated{" "}
+              {new Date(active.createdAt).toLocaleString(undefined, {
                 day: "numeric",
                 month: "short",
                 year: "numeric",
@@ -341,7 +354,8 @@ export function TrendReviewPanel() {
                         })}
                         {" · "}
                         {entry.analysisIds.length} runs ·{" "}
-                        {entry.report.flags.filter((flag) => flag.severity === "unusual").length} unusual
+                        {entry.report.flags.filter((flag) => flag.severity === "unusual").length}{" "}
+                        unusual
                       </span>
                       <button
                         type="button"

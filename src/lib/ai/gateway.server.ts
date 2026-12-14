@@ -20,7 +20,7 @@ export function createResponsesProvider(preferredModel?: string) {
   const modelName = rawModel.replace(/^openai\//, "");
 
   const provider = createOpenAI({
-    baseURL,
+    ...(baseURL ? { baseURL } : {}),
     apiKey,
   });
 
@@ -28,9 +28,7 @@ export function createResponsesProvider(preferredModel?: string) {
     typeof provider.responses === "function" &&
     (rawModel.includes("astra") || rawModel.startsWith("responses/"));
 
-  const model = isResponsesModel
-    ? provider.responses(rawModel)
-    : provider(modelName);
+  const model = isResponsesModel ? provider.responses(rawModel) : provider(modelName);
 
   return { model, runIdFetch: { fetch } };
 }
@@ -47,11 +45,16 @@ export function toUserSafeAiError(error: unknown): string {
       : undefined;
   const status = Number.isFinite(statusRaw) ? (statusRaw as number) : undefined;
 
-  if (status === 401) return "Invalid AI API key. Please check your OPENAI_API_KEY in the environment.";
-  if (status === 402) return "AI allowance or credits are depleted. Please check your AI account balance.";
-  if (status === 403) return "The AI provider refused this request. Check your permissions or model access.";
-  if (status === 429) return "The AI service rate limit was reached — please try again in a moment.";
-  if (status !== undefined && status >= 500) return "The AI service had a temporary problem — please try again.";
+  if (status === 401)
+    return "Invalid AI API key. Please check your OPENAI_API_KEY in the environment.";
+  if (status === 402)
+    return "AI allowance or credits are depleted. Please check your AI account balance.";
+  if (status === 403)
+    return "The AI provider refused this request. Check your permissions or model access.";
+  if (status === 429)
+    return "The AI service rate limit was reached — please try again in a moment.";
+  if (status !== undefined && status >= 500)
+    return "The AI service had a temporary problem — please try again.";
 
   if (name === "AbortError") return "The analysis was cancelled.";
   console.error("AI service call failed:", error);

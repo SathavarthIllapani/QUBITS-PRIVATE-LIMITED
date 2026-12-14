@@ -94,8 +94,8 @@ function ResetPasswordPage() {
             </div>
           ) : !signedIn ? (
             <p className="rounded-lg border border-border bg-secondary/50 px-3 py-2 text-center text-sm leading-snug text-foreground">
-              This password-reset link is invalid or has expired. Request a new one from the
-              sign-in page.
+              This password-reset link is invalid or has expired. Request a new one from the sign-in
+              page.
             </p>
           ) : (
             <form className="flex flex-col gap-4" onSubmit={handleSubmit}>

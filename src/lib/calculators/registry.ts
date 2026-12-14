@@ -62,10 +62,7 @@ export interface CalculatorDef {
   compute: (values: Record<string, string>) => CalcResult;
 }
 
-export const CATEGORY_META: Record<
-  CalculatorCategory,
-  { label: string; blurb: string }
-> = {
+export const CATEGORY_META: Record<CalculatorCategory, { label: string; blurb: string }> = {
   "assay-potency": {
     label: "Assay & Potency",
     blurb:
@@ -88,7 +85,10 @@ function toNumber(raw: string | undefined): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
-function allNumbers<T extends string>(values: Record<string, string>, keys: readonly T[]): {
+function allNumbers<T extends string>(
+  values: Record<string, string>,
+  keys: readonly T[],
+): {
   values: Record<T, number>;
   missing: string[];
 } {
@@ -127,8 +127,7 @@ function mean(values: number[]): number {
 function sampleSd(values: number[]): number {
   if (values.length < 2) return 0;
   const m = mean(values);
-  const variance =
-    values.reduce((acc, v) => acc + (v - m) ** 2, 0) / (values.length - 1);
+  const variance = values.reduce((acc, v) => acc + (v - m) ** 2, 0) / (values.length - 1);
   return Math.sqrt(variance);
 }
 
@@ -156,11 +155,34 @@ const assayAsIs: CalculatorDef = {
     "Assay = (Test area × Wt. std × Test dilution × Purity std) ÷ (Std area × Std dilution × Wt. test)",
   reference: "IPC/GD/09 — step (ix)",
   fields: [
-    { key: "stdArea", label: "Average standard area", type: "number", help: "Mean area response of standard preparations 1 and 2." },
+    {
+      key: "stdArea",
+      label: "Average standard area",
+      type: "number",
+      help: "Mean area response of standard preparations 1 and 2.",
+    },
     { key: "stdWt", label: "Weight of standard", type: "number", unit: "mg", step: 0.001 },
-    { key: "stdDil", label: "Standard dilution", type: "number", unit: "mL", help: "Final volume of the standard preparation." },
-    { key: "stdPurity", label: "Purity of standard", type: "number", unit: "%", step: 0.01, help: "Certified potency of the IPRS, e.g. 99.5." },
-    { key: "testArea", label: "Average test area", type: "number", help: "Mean area response of sample preparations 1–3." },
+    {
+      key: "stdDil",
+      label: "Standard dilution",
+      type: "number",
+      unit: "mL",
+      help: "Final volume of the standard preparation.",
+    },
+    {
+      key: "stdPurity",
+      label: "Purity of standard",
+      type: "number",
+      unit: "%",
+      step: 0.01,
+      help: "Certified potency of the IPRS, e.g. 99.5.",
+    },
+    {
+      key: "testArea",
+      label: "Average test area",
+      type: "number",
+      help: "Mean area response of sample preparations 1–3.",
+    },
     { key: "testWt", label: "Weight of test sample", type: "number", unit: "mg", step: 0.001 },
     { key: "testDil", label: "Test dilution", type: "number", unit: "mL" },
   ],
@@ -170,17 +192,27 @@ const assayAsIs: CalculatorDef = {
   ],
   compute(values) {
     const { values: v, missing } = allNumbers(values, [
-      "stdArea", "stdWt", "stdDil", "stdPurity", "testArea", "testWt", "testDil",
+      "stdArea",
+      "stdWt",
+      "stdDil",
+      "stdPurity",
+      "testArea",
+      "testWt",
+      "testDil",
     ]);
     if (missing.length > 0) return noResult();
     if (v.stdArea <= 0 || v.stdWt <= 0 || v.stdDil <= 0 || v.testWt <= 0 || v.testDil <= 0) {
       return noResult([
-        { status: "fail", message: "Weights, dilutions and standard area must be greater than zero." },
+        {
+          status: "fail",
+          message: "Weights, dilutions and standard area must be greater than zero.",
+        },
       ]);
     }
     const assay =
-      (v.testArea * v.stdWt * v.testDil * (v.stdPurity / 100)) /
-      (v.stdArea * v.stdDil * v.testWt) * 100;
+      ((v.testArea * v.stdWt * v.testDil * (v.stdPurity / 100)) /
+        (v.stdArea * v.stdDil * v.testWt)) *
+      100;
     const capped = assay > 100;
     const reported = capped ? 100 : assay;
     return {
@@ -213,10 +245,23 @@ const assayDriedBasis: CalculatorDef = {
   reference: "IPC/GD/09 — page 7",
   fields: [
     { key: "assayAsIs", label: "Assay (as-is basis)", type: "number", unit: "% w/w", step: 0.01 },
-    { key: "water", label: "Water content / LOD", type: "number", unit: "%", step: 0.01, help: "Karl Fischer water content or loss on drying." },
+    {
+      key: "water",
+      label: "Water content / LOD",
+      type: "number",
+      unit: "%",
+      step: 0.01,
+      help: "Karl Fischer water content or loss on drying.",
+    },
   ],
   outputs: [
-    { key: "assayDried", label: "Assay (dried/anhydrous basis)", unit: "% w/w", decimals: 2, primary: true },
+    {
+      key: "assayDried",
+      label: "Assay (dried/anhydrous basis)",
+      unit: "% w/w",
+      decimals: 2,
+      primary: true,
+    },
   ],
   compute(values) {
     const { values: v, missing } = allNumbers(values, ["assayAsIs", "water"]);
@@ -246,8 +291,7 @@ const correlation: CalculatorDef = {
   title: "Correlation of standard preparations 1 & 2",
   summary:
     "Checks the response correlation between the two standard preparations before sample analysis.",
-  formula:
-    "Correlation = (Avg area S1 ÷ Avg area S2) × (Wt. S2 ÷ Wt. S1) × 100",
+  formula: "Correlation = (Avg area S1 ÷ Avg area S2) × (Wt. S2 ÷ Wt. S1) × 100",
   reference: "IPC/GD/09 — step (vii)",
   fields: [
     { key: "areaS1", label: "Average area — Standard-1", type: "number", step: 0.001 },
@@ -255,15 +299,16 @@ const correlation: CalculatorDef = {
     { key: "wtS1", label: "Weight — Standard-1", type: "number", unit: "mg", step: 0.001 },
     { key: "wtS2", label: "Weight — Standard-2", type: "number", unit: "mg", step: 0.001 },
   ],
-  outputs: [
-    { key: "correlation", label: "Correlation", unit: "%", decimals: 2, primary: true },
-  ],
+  outputs: [{ key: "correlation", label: "Correlation", unit: "%", decimals: 2, primary: true }],
   compute(values) {
     const { values: v, missing } = allNumbers(values, ["areaS1", "areaS2", "wtS1", "wtS2"]);
     if (missing.length > 0) return noResult();
     if (v.areaS2 <= 0 || v.wtS1 <= 0) {
       return noResult([
-        { status: "fail", message: "Standard-2 area and Standard-1 weight must be greater than zero." },
+        {
+          status: "fail",
+          message: "Standard-2 area and Standard-1 weight must be greater than zero.",
+        },
       ]);
     }
     const correlation = (v.areaS1 / v.areaS2) * (v.wtS2 / v.wtS1) * 100;
@@ -272,7 +317,10 @@ const correlation: CalculatorDef = {
       outputs: { correlation: round(correlation, 2) },
       verdicts: [
         inRange
-          ? { status: "pass", message: "Correlation within 99.0–101.0% — proceed with the test samples." }
+          ? {
+              status: "pass",
+              message: "Correlation within 99.0–101.0% — proceed with the test samples.",
+            }
           : {
               status: "fail",
               message:
@@ -335,7 +383,10 @@ const rsdCalculator: CalculatorDef = {
       },
       verdicts: [
         rsd <= limit
-          ? { status: "pass", message: `RSD ${fmt(rsd, 2)}% is within the NMT ${fmt(limit, 1)}% limit.` }
+          ? {
+              status: "pass",
+              message: `RSD ${fmt(rsd, 2)}% is within the NMT ${fmt(limit, 1)}% limit.`,
+            }
           : {
               status: "fail",
               message: `RSD ${fmt(rsd, 2)}% exceeds the NMT ${fmt(limit, 1)}% limit for this test type.`,
@@ -384,13 +435,20 @@ const potencyAssignment: CalculatorDef = {
     const potency = capped ? 100 : m;
     const verdicts: Verdict[] = [
       rsd <= 1.0
-        ? { status: "pass", message: `Triplicate RSD ${fmt(rsd, 2)}% meets the assay NMT 1.0% limit.` }
-        : { status: "fail", message: `Triplicate RSD ${fmt(rsd, 2)}% exceeds the assay NMT 1.0% limit — repeat the assay.` },
+        ? {
+            status: "pass",
+            message: `Triplicate RSD ${fmt(rsd, 2)}% meets the assay NMT 1.0% limit.`,
+          }
+        : {
+            status: "fail",
+            message: `Triplicate RSD ${fmt(rsd, 2)}% exceeds the assay NMT 1.0% limit — repeat the assay.`,
+          },
     ];
     if (capped) {
       verdicts.push({
         status: "warn",
-        message: "Mean above 100.0% w/w — assign and report 100.0% w/w (other than biological standards).",
+        message:
+          "Mean above 100.0% w/w — assign and report 100.0% w/w (other than biological standards).",
       });
     }
     return {
@@ -415,7 +473,14 @@ const solutionWeighing: CalculatorDef = {
   fields: [
     { key: "conc", label: "Target concentration", type: "number", unit: "mg/mL", step: 0.001 },
     { key: "volume", label: "Final volume", type: "number", unit: "mL", step: 0.1 },
-    { key: "assay", label: "Assay / potency of standard", type: "number", unit: "%", step: 0.01, help: "Use the assigned potency on the relevant basis." },
+    {
+      key: "assay",
+      label: "Assay / potency of standard",
+      type: "number",
+      unit: "%",
+      step: 0.01,
+      help: "Use the assigned potency on the relevant basis.",
+    },
   ],
   outputs: [
     { key: "weightMg", label: "Weight to weigh", unit: "mg", decimals: 2, primary: true },
@@ -425,9 +490,7 @@ const solutionWeighing: CalculatorDef = {
     const { values: v, missing } = allNumbers(values, ["conc", "volume", "assay"]);
     if (missing.length > 0) return noResult();
     if (v.volume <= 0 || v.assay <= 0) {
-      return noResult([
-        { status: "fail", message: "Volume and assay must be greater than zero." },
-      ]);
+      return noResult([{ status: "fail", message: "Volume and assay must be greater than zero." }]);
     }
     const mg = (v.conc * v.volume * 100) / v.assay;
     return {
@@ -447,8 +510,7 @@ const serialDilution: CalculatorDef = {
   id: "serial-dilution",
   category: "dilution-preparation",
   title: "Serial dilution (C₁V₁ = C₂V₂)",
-  summary:
-    "Volume of stock solution and diluent needed to reach a lower target concentration.",
+  summary: "Volume of stock solution and diluent needed to reach a lower target concentration.",
   formula: "V₁ = C₂ × V₂ ÷ C₁",
   reference: "General dilution practice",
   fields: [
@@ -464,11 +526,20 @@ const serialDilution: CalculatorDef = {
     const { values: v, missing } = allNumbers(values, ["c1", "c2", "v2"]);
     if (missing.length > 0) return noResult();
     if (v.c1 <= 0 || v.v2 <= 0) {
-      return noResult([{ status: "fail", message: "Stock concentration and final volume must be greater than zero." }]);
+      return noResult([
+        {
+          status: "fail",
+          message: "Stock concentration and final volume must be greater than zero.",
+        },
+      ]);
     }
     if (v.c2 > v.c1) {
       return noResult([
-        { status: "fail", message: "Target concentration cannot exceed the stock concentration — prepare a stronger stock instead." },
+        {
+          status: "fail",
+          message:
+            "Target concentration cannot exceed the stock concentration — prepare a stronger stock instead.",
+        },
       ]);
     }
     const v1 = (v.c2 * v.v2) / v.c1;
@@ -491,8 +562,21 @@ const vialSubdivision: CalculatorDef = {
   reference: "IPC/GD/09 — step (xiii) and validity section",
   fields: [
     { key: "totalQty", label: "Total batch quantity", type: "number", unit: "g", step: 0.1 },
-    { key: "perVial", label: "Quantity per vial", type: "number", unit: "g", step: 0.1, defaultValue: "1" },
-    { key: "validityMonths", label: "Assigned validity", type: "number", unit: "months", defaultValue: "12" },
+    {
+      key: "perVial",
+      label: "Quantity per vial",
+      type: "number",
+      unit: "g",
+      step: 0.1,
+      defaultValue: "1",
+    },
+    {
+      key: "validityMonths",
+      label: "Assigned validity",
+      type: "number",
+      unit: "months",
+      defaultValue: "12",
+    },
   ],
   outputs: [
     { key: "vials", label: "Number of vials", decimals: 0, primary: true },
@@ -502,19 +586,23 @@ const vialSubdivision: CalculatorDef = {
     const { values: v, missing } = allNumbers(values, ["totalQty", "perVial", "validityMonths"]);
     if (missing.length > 0) return noResult();
     if (v.perVial <= 0) {
-      return noResult([{ status: "fail", message: "Quantity per vial must be greater than zero." }]);
+      return noResult([
+        { status: "fail", message: "Quantity per vial must be greater than zero." },
+      ]);
     }
     const vials = Math.ceil(v.totalQty / v.perVial);
     const verdicts: Verdict[] = [];
     if (v.validityMonths > 12) {
       verdicts.push({
         status: "fail",
-        message: "Validity exceeds twelve months — working standards are assigned up to 12 months, extendable only after review.",
+        message:
+          "Validity exceeds twelve months — working standards are assigned up to 12 months, extendable only after review.",
       });
     } else {
       verdicts.push({
         status: "pass",
-        message: "Validity within the recommended twelve months. Prepare or re-validate a new standard before it ends.",
+        message:
+          "Validity within the recommended twelve months. Prepare or re-validate a new standard before it ends.",
       });
     }
     verdicts.push({
@@ -564,7 +652,9 @@ const injectionSequence: CalculatorDef = {
     const { values: v, missing } = allNumbers(values, ["samples"]);
     if (missing.length > 0) return noResult();
     if (v.samples < 1 || v.samples > 6 || !Number.isInteger(v.samples)) {
-      return noResult([{ status: "fail", message: "Enter a whole number of sample preparations between 1 and 6." }]);
+      return noResult([
+        { status: "fail", message: "Enter a whole number of sample preparations between 1 and 6." },
+      ]);
     }
     const lines: string[] = [];
     let total = 0;

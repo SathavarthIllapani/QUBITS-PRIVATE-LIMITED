@@ -6,6 +6,7 @@ import { buildReport, buildReportHtml, canExport, escapeHtml } from "@/lib/analy
 
 function makeEntry(overrides: Partial<AnalysisDTO> = {}): AnalysisDTO {
   const def = CALCULATORS[0];
+  if (!def) throw new Error("Expected a registered calculator");
   const values = Object.fromEntries(
     def.fields.map((f) => [f.key, f.defaultValue ?? f.options?.[0]?.value ?? "1"]),
   );
@@ -54,6 +55,8 @@ describe("run export", () => {
     const html = buildReportHtml(buildReport(entry, analyst)!);
     expect(html).not.toContain("<img src=x");
     expect(html).toContain("&lt;img src=x");
-    expect(escapeHtml(`<a href="x">&'</a>`)).toBe("&lt;a href=&quot;x&quot;&gt;&amp;&#39;&lt;/a&gt;");
+    expect(escapeHtml(`<a href="x">&'</a>`)).toBe(
+      "&lt;a href=&quot;x&quot;&gt;&amp;&#39;&lt;/a&gt;",
+    );
   });
 });

@@ -37,7 +37,9 @@ const saveInput = z.object({
   calculatorId: z.string().min(1),
   values: z.record(z.string(), z.string()),
   outputs: z.record(z.string(), z.union([z.number(), z.string(), z.null()])),
-  verdicts: z.array(z.object({ status: z.enum(["pass", "fail", "warn", "info"]), message: z.string() })),
+  verdicts: z.array(
+    z.object({ status: z.enum(["pass", "fail", "warn", "info"]), message: z.string() }),
+  ),
 });
 
 const deleteInput = z.object({ id: z.string().uuid() });
@@ -182,7 +184,10 @@ export const analyzeUpload = createServerFn({ method: "POST" })
       .from(BUCKET)
       .download(data.path);
     if (downloadError || !blob) {
-      return { ok: false, error: "Could not read the uploaded file. Please try uploading it again." };
+      return {
+        ok: false,
+        error: "Could not read the uploaded file. Please try uploading it again.",
+      };
     }
 
     if (blob.size > MAX_UPLOAD_BYTES) {
@@ -246,7 +251,9 @@ export const analyzeUpload = createServerFn({ method: "POST" })
             confidence: Math.max(0, Math.min(1, Number(suggestion.confidence) || 0)),
             values: Object.fromEntries(
               (suggestion.values ?? [])
-                .filter((entry) => typeof entry?.key === "string" && typeof entry?.value === "string")
+                .filter(
+                  (entry) => typeof entry?.key === "string" && typeof entry?.value === "string",
+                )
                 .map((entry) => [entry.key, entry.value]),
             ),
             notes: typeof suggestion.notes === "string" ? suggestion.notes : "",

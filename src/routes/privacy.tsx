@@ -45,9 +45,9 @@ function PrivacyPage() {
       <section className="space-y-2">
         <h2 className="text-xl font-semibold text-foreground">AI processing</h2>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          When AI extraction or trend review is enabled, the text or images from your document may be
-          sent to a third-party AI provider to produce suggestions. Do not upload documents you are
-          not permitted to share. AI output is decision support only and must be verified by a
+          When AI extraction or trend review is enabled, the text or images from your document may
+          be sent to a third-party AI provider to produce suggestions. Do not upload documents you
+          are not permitted to share. AI output is decision support only and must be verified by a
           qualified analyst.
         </p>
       </section>
@@ -58,8 +58,8 @@ function PrivacyPage() {
           Data is stored with our database and storage provider (Supabase). Deleting a history entry
           removes its uploaded file and the run from your history. A tamper-evident audit record of
           changes (including the values held when a run is deleted) is kept so that history stays
-          verifiable. To close your account or request deletion of your data,
-          contact us using the details below.
+          verifiable. To close your account or request deletion of your data, contact us using the
+          details below.
         </p>
       </section>
 

@@ -87,13 +87,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:image:height", content: "630" },
       {
         property: "og:image:alt",
-        content: "Qubits Private Limited — Pharmaceutical QC calculations in one analyst-led workspace",
+        content:
+          "Qubits Private Limited — Pharmaceutical QC calculations in one analyst-led workspace",
       },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:image", content: "https://qubitsprivatelimited.vercel.app/og-banner.png" },
       {
         name: "twitter:image:alt",
-        content: "Qubits Private Limited — Pharmaceutical QC calculations in one analyst-led workspace",
+        content:
+          "Qubits Private Limited — Pharmaceutical QC calculations in one analyst-led workspace",
       },
     ],
     links: [

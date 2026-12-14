@@ -13,10 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  type CalculatorDef,
-  type Verdict,
-} from "@/lib/calculators/registry";
+import { type CalculatorDef, type Verdict } from "@/lib/calculators/registry";
 
 const verdictStyles: Record<Verdict["status"], string> = {
   pass: "border-success/40 bg-success/10 text-foreground",
@@ -65,8 +62,7 @@ export function CalculatorCard({
     onChangeRef.current?.({ values, outputs: result.outputs, verdicts: result.verdicts });
   }, [values, result]);
 
-  const setValue = (key: string, value: string) =>
-    setValues((prev) => ({ ...prev, [key]: value }));
+  const setValue = (key: string, value: string) => setValues((prev) => ({ ...prev, [key]: value }));
 
   return (
     <Card className="overflow-hidden pt-0">
@@ -80,8 +76,12 @@ export function CalculatorCard({
             <p className="mt-1 text-sm text-muted-foreground">{def.summary}</p>
           </div>
           <div className="flex shrink-0 items-center gap-2">
-            <Badge variant="outline" className="border-emerald-500/30 bg-emerald-500/10 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
-              <span className="mr-1.5 inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" /> Live Calc
+            <Badge
+              variant="outline"
+              className="border-emerald-500/30 bg-emerald-500/10 text-[11px] font-medium text-emerald-600 dark:text-emerald-400"
+            >
+              <span className="mr-1.5 inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />{" "}
+              Live Calc
             </Badge>
             <Badge variant="outline" className="shrink-0 border-primary/30 text-primary">
               {def.reference}
@@ -164,10 +164,7 @@ export function CalculatorCard({
                     ? String(raw)
                     : "—";
               return (
-                <div
-                  key={output.key}
-                  className={output.multiline ? "min-w-full" : "min-w-0"}
-                >
+                <div key={output.key} className={output.multiline ? "min-w-full" : "min-w-0"}>
                   <span className="block text-xs text-muted-foreground">{output.label}</span>
                   {output.multiline ? (
                     <pre className="mt-1 whitespace-pre-wrap font-mono text-sm leading-relaxed text-foreground">

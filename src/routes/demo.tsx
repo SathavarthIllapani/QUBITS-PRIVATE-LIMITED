@@ -66,8 +66,8 @@ function DemoPage() {
           Try the calculator
         </h1>
         <p className="mt-3 text-lg leading-relaxed text-muted-foreground">
-          Pick a calculation and enter your own numbers. Results update live and are checked
-          against the acceptance limits as you type.
+          Pick a calculation and enter your own numbers. Results update live and are checked against
+          the acceptance limits as you type.
         </p>
       </header>
 

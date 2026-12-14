@@ -13,7 +13,10 @@ interface ExtractedMetric {
  * Extracts numeric metrics from certificates of analysis, chromatography reports,
  * spreadsheets and text files.
  */
-export function heuristicExtract(doc: ExtractedDoc, fileName: string): {
+export function heuristicExtract(
+  doc: ExtractedDoc,
+  fileName: string,
+): {
   summary: string;
   suggestions: Suggestion[];
 } {
@@ -52,21 +55,15 @@ export function heuristicExtract(doc: ExtractedDoc, fileName: string): {
     },
     {
       keys: ["stdPotency", "purity"],
-      regexes: [
-        /(?:potency|purity|standard\s*potency|std\s*purity)[\s:=]+([0-9]+(?:\.[0-9]+)?)/i,
-      ],
+      regexes: [/(?:potency|purity|standard\s*potency|std\s*purity)[\s:=]+([0-9]+(?:\.[0-9]+)?)/i],
     },
     {
       keys: ["labelClaim", "lc"],
-      regexes: [
-        /(?:label\s*claim|lc|claimed\s*content)[\s:=]+([0-9]+(?:\.[0-9]+)?)/i,
-      ],
+      regexes: [/(?:label\s*claim|lc|claimed\s*content)[\s:=]+([0-9]+(?:\.[0-9]+)?)/i],
     },
     {
       keys: ["avgWeight", "averageWeight"],
-      regexes: [
-        /(?:average\s*weight|avg\.?\s*wt|avg\s*weight)[\s:=]+([0-9]+(?:\.[0-9]+)?)/i,
-      ],
+      regexes: [/(?:average\s*weight|avg\.?\s*wt|avg\s*weight)[\s:=]+([0-9]+(?:\.[0-9]+)?)/i],
     },
     {
       keys: ["waterContent", "lod", "water"],
@@ -94,33 +91,23 @@ export function heuristicExtract(doc: ExtractedDoc, fileName: string): {
     },
     {
       keys: ["v1", "stockVolume", "aliquotVolume"],
-      regexes: [
-        /(?:aliquot\s*volume|stock\s*volume|v1)[\s:=]+([0-9]+(?:\.[0-9]+)?)/i,
-      ],
+      regexes: [/(?:aliquot\s*volume|stock\s*volume|v1)[\s:=]+([0-9]+(?:\.[0-9]+)?)/i],
     },
     {
       keys: ["stdDilution1", "stdDil1"],
-      regexes: [
-        /(?:std\s*dil(?:ution)?\s*1|standard\s*dilution\s*1)[\s:=]+([0-9]+(?:\.[0-9]+)?)/i,
-      ],
+      regexes: [/(?:std\s*dil(?:ution)?\s*1|standard\s*dilution\s*1)[\s:=]+([0-9]+(?:\.[0-9]+)?)/i],
     },
     {
       keys: ["stdDilution2", "stdDil2"],
-      regexes: [
-        /(?:std\s*dil(?:ution)?\s*2|standard\s*dilution\s*2)[\s:=]+([0-9]+(?:\.[0-9]+)?)/i,
-      ],
+      regexes: [/(?:std\s*dil(?:ution)?\s*2|standard\s*dilution\s*2)[\s:=]+([0-9]+(?:\.[0-9]+)?)/i],
     },
     {
       keys: ["sampleDilution1", "splDil1"],
-      regexes: [
-        /(?:sample\s*dil(?:ution)?\s*1|spl\s*dilution\s*1)[\s:=]+([0-9]+(?:\.[0-9]+)?)/i,
-      ],
+      regexes: [/(?:sample\s*dil(?:ution)?\s*1|spl\s*dilution\s*1)[\s:=]+([0-9]+(?:\.[0-9]+)?)/i],
     },
     {
       keys: ["sampleDilution2", "splDil2"],
-      regexes: [
-        /(?:sample\s*dil(?:ution)?\s*2|spl\s*dilution\s*2)[\s:=]+([0-9]+(?:\.[0-9]+)?)/i,
-      ],
+      regexes: [/(?:sample\s*dil(?:ution)?\s*2|spl\s*dilution\s*2)[\s:=]+([0-9]+(?:\.[0-9]+)?)/i],
     },
     {
       keys: ["titre", "titrantVolume"],
@@ -130,15 +117,11 @@ export function heuristicExtract(doc: ExtractedDoc, fileName: string): {
     },
     {
       keys: ["normality", "actualNormality"],
-      regexes: [
-        /(?:normality|actual\s*normality)[\s:=]+([0-9]+(?:\.[0-9]+)?)/i,
-      ],
+      regexes: [/(?:normality|actual\s*normality)[\s:=]+([0-9]+(?:\.[0-9]+)?)/i],
     },
     {
       keys: ["rsd", "percentRsd"],
-      regexes: [
-        /(?:%?\s*rsd|relative\s*standard\s*deviation)[\s:=]+([0-9]+(?:\.[0-9]+)?)/i,
-      ],
+      regexes: [/(?:%?\s*rsd|relative\s*standard\s*deviation)[\s:=]+([0-9]+(?:\.[0-9]+)?)/i],
     },
   ];
 
@@ -149,7 +132,7 @@ export function heuristicExtract(doc: ExtractedDoc, fileName: string): {
 
     // Check delimited values
     const parts = trimmed.split(/[,;\t|]/).map((p) => p.trim());
-    if (parts.length >= 2) {
+    if (parts[0] !== undefined && parts[1] !== undefined) {
       const label = parts[0].toLowerCase();
       const numMatch = parts[1].match(/^[-+]?[0-9]+(?:\.[0-9]+)?$/);
       if (numMatch) {
@@ -167,7 +150,7 @@ export function heuristicExtract(doc: ExtractedDoc, fileName: string): {
     for (const item of patterns) {
       for (const regex of item.regexes) {
         const match = trimmed.match(regex);
-        if (match && match[1]) {
+        if (match?.[1] && item.keys[0]) {
           foundValues[item.keys[0]] = match[1];
         }
       }
@@ -181,8 +164,9 @@ export function heuristicExtract(doc: ExtractedDoc, fileName: string): {
 
     for (const field of calc.fields) {
       // Direct match
-      if (foundValues[field.key]) {
-        values[field.key] = foundValues[field.key];
+      const directValue = foundValues[field.key];
+      if (directValue) {
+        values[field.key] = directValue;
         matchedFieldCount++;
         continue;
       }
@@ -201,9 +185,10 @@ export function heuristicExtract(doc: ExtractedDoc, fileName: string): {
 
     const totalFields = calc.fields.length || 1;
     const coverage = matchedFieldCount / totalFields;
-    const confidence = matchedFieldCount > 0
-      ? Math.min(0.98, Math.max(0.4, Number((0.4 + coverage * 0.55).toFixed(2))))
-      : 0;
+    const confidence =
+      matchedFieldCount > 0
+        ? Math.min(0.98, Math.max(0.4, Number((0.4 + coverage * 0.55).toFixed(2))))
+        : 0;
 
     return {
       calculatorId: calc.id,
@@ -258,14 +243,16 @@ export function heuristicExtract(doc: ExtractedDoc, fileName: string): {
  * Computes mean, relative standard deviation (RSD), min/max range,
  * sequence drift, and flags based on Indian Pharmacopoeia limits.
  */
-export function heuristicTrendReview(runs: Array<{
-  id: string;
-  calculatorId: string | null;
-  fileName: string;
-  values: Record<string, string> | null;
-  outputs: Record<string, number | string | null> | null;
-  verdicts: Array<{ status: string; message: string }> | null;
-}>): TrendReviewDTO["report"] {
+export function heuristicTrendReview(
+  runs: Array<{
+    id: string;
+    calculatorId: string | null;
+    fileName: string;
+    values: Record<string, string> | null;
+    outputs: Record<string, number | string | null> | null;
+    verdicts: Array<{ status: string; message: string }> | null;
+  }>,
+): TrendReviewDTO["report"] {
   const flags: TrendFlag[] = [];
   const followUps: Array<{ title: string; detail: string }> = [];
 
@@ -284,7 +271,9 @@ export function heuristicTrendReview(runs: Array<{
   const count = runs.length;
   let summary = `Analyzed ${count} reviewed assay & potency runs in chronological sequence.`;
 
-  if (primaryResults.length >= 2) {
+  const firstVal = primaryResults[0];
+  const lastVal = primaryResults.at(-1);
+  if (primaryResults.length >= 2 && firstVal !== undefined && lastVal !== undefined) {
     const mean = primaryResults.reduce((a, b) => a + b, 0) / primaryResults.length;
     const variance =
       primaryResults.reduce((sum, v) => sum + Math.pow(v - mean, 2), 0) /
@@ -299,18 +288,19 @@ export function heuristicTrendReview(runs: Array<{
 
     if (rsd > 2.0) {
       flags.push({
-        calculatorId: runs[0].calculatorId || "",
+        calculatorId: runs[0]?.calculatorId || "",
         metric: "Sequence Precision (RSD)",
         severity: rsd > 3.0 ? "unusual" : "watch",
         detail: `The overall RSD is ${rsd.toFixed(2)}% across ${count} runs (IPC target is typically ≤ 2.0% for drug substance assays).`,
       });
       followUps.push({
         title: "Investigate Assay Precision Variability",
-        detail: "Verify pipetting accuracy, volumetric flask calibrations, and instrument system suitability (tailing factor and column pressure).",
+        detail:
+          "Verify pipetting accuracy, volumetric flask calibrations, and instrument system suitability (tailing factor and column pressure).",
       });
     } else {
       flags.push({
-        calculatorId: runs[0].calculatorId || "",
+        calculatorId: runs[0]?.calculatorId || "",
         metric: "Sequence Precision (RSD)",
         severity: "normal",
         detail: `Precision is consistent with an RSD of ${rsd.toFixed(2)}%, well within the IPC acceptance criteria (≤ 2.0%).`,
@@ -318,19 +308,18 @@ export function heuristicTrendReview(runs: Array<{
     }
 
     // Check drift between start and end
-    const firstVal = primaryResults[0];
-    const lastVal = primaryResults[primaryResults.length - 1];
     const drift = Math.abs(lastVal - firstVal);
     if (drift > 2.5) {
       flags.push({
-        calculatorId: runs[0].calculatorId || "",
+        calculatorId: runs[0]?.calculatorId || "",
         metric: "Batch Sequence Drift",
         severity: "watch",
         detail: `Shift of ${drift.toFixed(2)}% observed between the first run (${firstVal.toFixed(2)}%) and the latest run (${lastVal.toFixed(2)}%).`,
       });
       followUps.push({
         title: "Verify Reagent Stability and Standards",
-        detail: "Check mobile phase degradation, working standard stability over time, or sample solution evaporation.",
+        detail:
+          "Check mobile phase degradation, working standard stability over time, or sample solution evaporation.",
       });
     }
   }
@@ -359,7 +348,8 @@ export function heuristicTrendReview(runs: Array<{
   } else {
     followUps.push({
       title: "Routine Trend Archival",
-      detail: "Archive this trend review in the batch record file and continue standard trend monitoring for subsequent lots.",
+      detail:
+        "Archive this trend review in the batch record file and continue standard trend monitoring for subsequent lots.",
     });
   }
 
