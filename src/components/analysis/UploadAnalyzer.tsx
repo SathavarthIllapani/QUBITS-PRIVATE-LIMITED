@@ -34,7 +34,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { useAuthSession } from "@/hooks/use-auth-session";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -61,7 +68,10 @@ interface ReviewSelection {
 }
 
 /** Fill the calculator's fields from a suggestion, keeping only valid values. */
-function prepareValues(def: CalculatorDef, provided: Record<string, string>): Record<string, string> {
+function prepareValues(
+  def: CalculatorDef,
+  provided: Record<string, string>,
+): Record<string, string> {
   const v: Record<string, string> = {};
   for (const field of def.fields) {
     const raw = provided[field.key];
@@ -69,7 +79,8 @@ function prepareValues(def: CalculatorDef, provided: Record<string, string>): Re
       const options = (field.options ?? []).map((option) => option.value);
       v[field.key] = raw && options.includes(raw) ? raw : (field.defaultValue ?? options[0] ?? "");
     } else {
-      v[field.key] = typeof raw === "string" && raw.trim() !== "" ? raw : (field.defaultValue ?? "");
+      v[field.key] =
+        typeof raw === "string" && raw.trim() !== "" ? raw : (field.defaultValue ?? "");
     }
   }
   return v;
@@ -84,7 +95,7 @@ function confidenceLabel(confidence: number): string {
 export function UploadAnalyzer() {
   const { user } = useAuthSession();
   const analyst = {
-    name: String(user?.user_metadata?.display_name ?? ""),
+    name: String(user?.user_metadata?.["display_name"] ?? ""),
     email: user?.email ?? "",
   };
 
@@ -140,7 +151,7 @@ export function UploadAnalyzer() {
         },
         () => {
           void queryClient.invalidateQueries({ queryKey: ["analyses"] });
-        }
+        },
       )
       .subscribe();
 
@@ -178,7 +189,9 @@ export function UploadAnalyzer() {
       }
 
       setStepMessage("Parsing document & extracting laboratory parameters…");
-      const result = await analyzeUpload({ data: { path, fileName: file.name, mimeType: file.type } });
+      const result = await analyzeUpload({
+        data: { path, fileName: file.name, mimeType: file.type },
+      });
       if (!result.ok) {
         setError(result.error);
         void supabase.storage.from(ANALYSIS_BUCKET).remove([path]);
@@ -198,10 +211,16 @@ export function UploadAnalyzer() {
     const def = CALCULATORS.find((calc) => calc.id === calculatorId);
     if (!def) return;
     const provided = suggestion ? suggestion.values : (entry.values ?? {});
-    setReview({ analysisId: entry.id, calculatorId: def.id, baseValues: prepareValues(def, provided) });
+    setReview({
+      analysisId: entry.id,
+      calculatorId: def.id,
+      baseValues: prepareValues(def, provided),
+    });
     setCardResult(null);
     setAnalysis(entry);
-    document.getElementById("review-anchor")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    document
+      .getElementById("review-anchor")
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   const saveMutation = useMutation({
@@ -256,14 +275,19 @@ export function UploadAnalyzer() {
         <CardContent className="flex flex-col gap-4 p-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h2 className="font-display text-lg font-semibold text-foreground">Upload a document</h2>
+              <h2 className="font-display text-lg font-semibold text-foreground">
+                Upload a document
+              </h2>
               <p className="mt-1 text-sm text-muted-foreground">
                 Certificates of analysis, chromatography reports, weighing records, spreadsheets or
                 archives. PDF, Excel, CSV, TXT, JSON, ZIP and images up to 25 MB.
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <Badge variant="outline" className="shrink-0 border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+              <Badge
+                variant="outline"
+                className="shrink-0 border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+              >
                 <Radio className="mr-1 h-3 w-3 animate-pulse" /> Real-time active
               </Badge>
               <Badge variant="outline" className="shrink-0 border-primary/30 text-primary">
@@ -281,7 +305,11 @@ export function UploadAnalyzer() {
               onChange={(event) => pickFile(event.target.files?.[0] ?? null)}
             />
             <Button onClick={handleUpload} disabled={!file || busy}>
-              {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Upload className="mr-2 h-4 w-4" />}
+              {busy ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <Upload className="mr-2 h-4 w-4" />
+              )}
               {busy ? "Analyzing document…" : "Upload & analyse"}
             </Button>
           </div>
@@ -312,7 +340,9 @@ export function UploadAnalyzer() {
                   <h2 className="font-display text-lg font-semibold text-foreground">
                     What was found in “{analysis.fileName}”
                   </h2>
-                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{analysis.summary}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                    {analysis.summary}
+                  </p>
                 </div>
               </div>
             </CardContent>
@@ -368,7 +398,9 @@ export function UploadAnalyzer() {
                         </p>
                       ) : null}
                       {suggestion.notes ? (
-                        <p className="text-xs italic leading-snug text-muted-foreground">{suggestion.notes}</p>
+                        <p className="text-xs italic leading-snug text-muted-foreground">
+                          {suggestion.notes}
+                        </p>
                       ) : null}
                     </CardContent>
                   </Card>
@@ -402,7 +434,12 @@ export function UploadAnalyzer() {
                 onValueChange={(value) => {
                   const def = CALCULATORS.find((calc) => calc.id === value);
                   if (def && analysis) {
-                    openReview(analysis, { calculatorId: def.id, confidence: 1, values: {}, notes: "" });
+                    openReview(analysis, {
+                      calculatorId: def.id,
+                      confidence: 1,
+                      values: {},
+                      notes: "",
+                    });
                   }
                 }}
               >
@@ -500,7 +537,8 @@ export function UploadAnalyzer() {
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex justify-end gap-1">
-                        {(entry.suggestions.length > 0 || (entry.status === "reviewed" && entry.values)) && (
+                        {(entry.suggestions.length > 0 ||
+                          (entry.status === "reviewed" && entry.values)) && (
                           <Button
                             variant="ghost"
                             size="sm"

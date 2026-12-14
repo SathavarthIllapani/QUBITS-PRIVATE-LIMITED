@@ -104,7 +104,9 @@ export function SiteFooter() {
               Contact
             </Link>
           </p>
-          <p className="mt-3">&copy; {new Date().getFullYear()} {company.name}</p>
+          <p className="mt-3">
+            &copy; {new Date().getFullYear()} {company.name}
+          </p>
         </div>
       </div>
     </footer>

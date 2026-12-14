@@ -58,6 +58,9 @@ Visit `http://localhost:8080` (or the port specified in terminal) in your browse
 
 ### Testing & Building
 
+Run TypeScript, ESLint and the test suite together with `npm run check`. Run the production build separately with `npm run build`.
+
+
 Run the unit and integration tests:
 ```sh
 bun run test

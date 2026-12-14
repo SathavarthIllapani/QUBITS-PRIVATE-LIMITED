@@ -112,7 +112,10 @@ export function buildReport(entry: AnalysisDTO, analyst: ExportAnalyst): ReportM
 
 /* ---------------------------------- Excel ---------------------------------- */
 
-export async function exportRunToExcel(entry: AnalysisDTO, analyst: ExportAnalyst): Promise<boolean> {
+export async function exportRunToExcel(
+  entry: AnalysisDTO,
+  analyst: ExportAnalyst,
+): Promise<boolean> {
   const report = buildReport(entry, analyst);
   if (!report) return false;
 

@@ -72,8 +72,8 @@ function ToolsPage() {
           Lab calculator
         </h1>
         <p className="mt-3 text-lg leading-relaxed text-muted-foreground">
-          Every formula runs live from a single, extensible registry — add a new method and the
-          tool picks it up. Results are checked against the IPC acceptance limits as you type, and
+          Every formula runs live from a single, extensible registry — add a new method and the tool
+          picks it up. Results are checked against the IPC acceptance limits as you type, and
           everything you save stays in your private history.
         </p>
       </header>

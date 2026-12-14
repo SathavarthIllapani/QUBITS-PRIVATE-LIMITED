@@ -170,7 +170,9 @@ function Index() {
 
       <nav aria-label="Homepage sections" className="border-b border-border bg-background">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-7 gap-y-2 px-4 py-4 sm:px-6">
-          <span className="mr-1 text-xs font-semibold uppercase text-muted-foreground">Explore</span>
+          <span className="mr-1 text-xs font-semibold uppercase text-muted-foreground">
+            Explore
+          </span>
           {PAGE_LINKS.map((item) => (
             <Link
               key={item.hash}
@@ -228,7 +230,10 @@ function Index() {
         </div>
       </section>
 
-      <section id="capabilities" className="scroll-mt-24 border-y border-border bg-secondary/30 py-16 sm:py-20">
+      <section
+        id="capabilities"
+        className="scroll-mt-24 border-y border-border bg-secondary/30 py-16 sm:py-20"
+      >
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
           <div className="max-w-2xl">
             <Badge variant="outline" className="mb-4 border-brand-green/40 text-brand-green-deep">
@@ -281,7 +286,9 @@ function Index() {
       <section id="workflow" className="scroll-mt-24 py-16 sm:py-20">
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
           <div className="max-w-2xl">
-            <Badge variant="outline" className="mb-4">How it works</Badge>
+            <Badge variant="outline" className="mb-4">
+              How it works
+            </Badge>
             <h2 className="font-display text-3xl font-bold leading-tight text-foreground sm:text-4xl">
               From source data to a reviewed run
             </h2>
@@ -290,9 +297,7 @@ function Index() {
             {WORKFLOW_STEPS.map((step, index) => (
               <li key={step.title} className="border-l border-border pl-5">
                 <div className="flex items-center gap-3">
-                  <span className="font-display text-sm font-bold text-primary">
-                    0{index + 1}
-                  </span>
+                  <span className="font-display text-sm font-bold text-primary">0{index + 1}</span>
                   <step.icon className="h-4 w-4 text-brand-green-deep" aria-hidden="true" />
                 </div>
                 <h3 className="mt-4 font-display text-lg font-semibold text-foreground">
@@ -305,14 +310,19 @@ function Index() {
         </div>
       </section>
 
-      <section id="company" className="scroll-mt-24 border-y border-border bg-secondary/30 py-16 sm:py-20">
+      <section
+        id="company"
+        className="scroll-mt-24 border-y border-border bg-secondary/30 py-16 sm:py-20"
+      >
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
           <div className="flex items-start gap-4">
             <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
               <Building2 className="h-5 w-5" aria-hidden="true" />
             </span>
             <div>
-              <Badge variant="outline" className="mb-3">Company information</Badge>
+              <Badge variant="outline" className="mb-3">
+                Company information
+              </Badge>
               <h2 className="font-display text-3xl font-bold leading-tight text-foreground sm:text-4xl">
                 {company.name}
               </h2>
@@ -338,7 +348,10 @@ function Index() {
         </div>
       </section>
 
-      <section id="intelligence" className="scroll-mt-24 border-b border-border bg-accent/35 py-16 sm:py-20">
+      <section
+        id="intelligence"
+        className="scroll-mt-24 border-b border-border bg-accent/35 py-16 sm:py-20"
+      >
         <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 sm:px-6 md:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]">
           <div className="max-w-xl">
             <Badge variant="outline" className="mb-4 border-brand-green/40 text-brand-green-deep">
@@ -349,8 +362,8 @@ function Index() {
             </h2>
             <p className="mt-4 text-base leading-relaxed text-muted-foreground">
               Select reviewed assay and potency runs to get a concise trend summary, unusual-shift
-              flags and suggested follow-up checks. The analyst reviews every suggestion against
-              the source data before acting.
+              flags and suggested follow-up checks. The analyst reviews every suggestion against the
+              source data before acting.
             </p>
             <Button asChild className="mt-7 gap-2">
               <Link to="/auth" search={{ workflow: "trend" }}>
@@ -361,7 +374,9 @@ function Index() {
           <div className="min-w-0 rounded-lg border border-border bg-card p-5 shadow-sm sm:p-6">
             <div className="flex items-center justify-between gap-3 border-b border-border pb-4">
               <div>
-                <p className="text-xs font-semibold uppercase text-muted-foreground">Trend review</p>
+                <p className="text-xs font-semibold uppercase text-muted-foreground">
+                  Trend review
+                </p>
                 <h3 className="mt-1 font-display text-lg font-semibold text-foreground">
                   Analyst review output
                 </h3>
@@ -377,7 +392,10 @@ function Index() {
                 ["Follow-up checks", "Suggested checks to consider against raw data"],
               ].map(([title, detail]) => (
                 <li key={title} className="flex gap-3 py-4 last:pb-0">
-                  <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0 text-brand-green-deep" aria-hidden="true" />
+                  <BadgeCheck
+                    className="mt-0.5 h-4 w-4 shrink-0 text-brand-green-deep"
+                    aria-hidden="true"
+                  />
                   <span>
                     <span className="block text-sm font-semibold text-foreground">{title}</span>
                     <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">
@@ -388,7 +406,8 @@ function Index() {
               ))}
             </ul>
             <p className="mt-5 border-t border-border pt-4 text-xs leading-relaxed text-muted-foreground">
-              Decision support only. Verify findings with the original records and approved procedures.
+              Decision support only. Verify findings with the original records and approved
+              procedures.
             </p>
           </div>
         </div>

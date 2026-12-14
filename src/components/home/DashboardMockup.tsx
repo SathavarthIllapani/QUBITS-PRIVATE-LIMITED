@@ -1,4 +1,12 @@
-import { BarChart3, CheckCircle2, FileSearch, FlaskConical, Home, TrendingUp, Upload } from "lucide-react";
+import {
+  BarChart3,
+  CheckCircle2,
+  FileSearch,
+  FlaskConical,
+  Home,
+  TrendingUp,
+  Upload,
+} from "lucide-react";
 
 const RESULT_ROWS = [
   { id: "AS-2411-082", method: "Assay · HPLC", result: "99.5%", verdict: "Pass" },
@@ -27,9 +35,31 @@ function Sparkline() {
         </linearGradient>
       </defs>
       <polygon points={`${TREND_POINTS} 126,40 0,40`} fill="url(#trend-fill)" />
-      <polyline points={TREND_POINTS} fill="none" stroke="oklch(0.50 0.155 252)" strokeWidth="2" strokeLinecap="round" />
-      <line x1="0" y1="10" x2="126" y2="10" stroke="oklch(0.577 0.245 27.325)" strokeWidth="1" strokeDasharray="3 3" />
-      <line x1="0" y1="34" x2="126" y2="34" stroke="oklch(0.63 0.16 150)" strokeWidth="1" strokeDasharray="3 3" />
+      <polyline
+        points={TREND_POINTS}
+        fill="none"
+        stroke="oklch(0.50 0.155 252)"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+      <line
+        x1="0"
+        y1="10"
+        x2="126"
+        y2="10"
+        stroke="oklch(0.577 0.245 27.325)"
+        strokeWidth="1"
+        strokeDasharray="3 3"
+      />
+      <line
+        x1="0"
+        y1="34"
+        x2="126"
+        y2="34"
+        stroke="oklch(0.63 0.16 150)"
+        strokeWidth="1"
+        strokeDasharray="3 3"
+      />
     </svg>
   );
 }
@@ -47,7 +77,9 @@ export function DashboardMockup() {
       <div className="flex items-center justify-between gap-3 border-b border-border/80 bg-secondary/60 px-4 py-2.5">
         <div className="flex items-center gap-2">
           <span className="h-2.5 w-2.5 rounded-full bg-brand-green" />
-          <span className="font-display text-xs font-bold tracking-wide text-foreground">QUBITS LAB CONSOLE</span>
+          <span className="font-display text-xs font-bold tracking-wide text-foreground">
+            QUBITS LAB CONSOLE
+          </span>
         </div>
         <div className="hidden flex-1 items-center sm:flex">
           <span className="w-full rounded-md border border-border/70 bg-background px-3 py-1 text-[11px] text-muted-foreground">
@@ -86,8 +118,13 @@ export function DashboardMockup() {
               ["Pass rate", "96%"],
               ["Review queue", "3"],
             ].map(([label, value]) => (
-              <div key={label} className="rounded-lg border border-border/70 bg-background px-3 py-2">
-                <p className="text-[10px] font-medium tracking-wide text-muted-foreground uppercase">{label}</p>
+              <div
+                key={label}
+                className="rounded-lg border border-border/70 bg-background px-3 py-2"
+              >
+                <p className="text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
+                  {label}
+                </p>
                 <p className="font-display text-lg font-bold text-foreground">{value}</p>
               </div>
             ))}
@@ -102,9 +139,13 @@ export function DashboardMockup() {
               {RESULT_ROWS.map((row) => (
                 <div key={row.id} className="flex items-center gap-2 px-3 py-1.5 text-[11px]">
                   <span className="w-24 shrink-0 font-medium text-foreground">{row.id}</span>
-                  <span className="hidden min-w-0 flex-1 truncate text-muted-foreground sm:block">{row.method}</span>
+                  <span className="hidden min-w-0 flex-1 truncate text-muted-foreground sm:block">
+                    {row.method}
+                  </span>
                   <span className="ml-auto font-semibold text-foreground">{row.result}</span>
-                  <span className={`ml-2 shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${VERDICT_STYLES[row.verdict]}`}>
+                  <span
+                    className={`ml-2 shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${VERDICT_STYLES[row.verdict]}`}
+                  >
                     {row.verdict}
                   </span>
                 </div>
@@ -114,7 +155,9 @@ export function DashboardMockup() {
 
           <div className="rounded-lg border border-border/70 bg-background px-3 py-2">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold text-foreground">Trend · Assay % label claim</span>
+              <span className="text-[11px] font-semibold text-foreground">
+                Trend · Assay % label claim
+              </span>
               <span className="flex items-center gap-1 text-[10px] font-medium text-brand-green-deep">
                 <CheckCircle2 className="h-3 w-3" /> AI reviewed
               </span>

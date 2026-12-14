@@ -91,16 +91,21 @@ function imageCount(doc: ExtractedDoc): number {
 }
 
 function pushText(doc: ExtractedDoc, name: string, text: string) {
-  const budget = MAX_TEXT_TOTAL - doc.parts.reduce((sum, p) => (p.kind === "text" ? sum + p.text.length : sum), 0);
+  const budget =
+    MAX_TEXT_TOTAL -
+    doc.parts.reduce((sum, p) => (p.kind === "text" ? sum + p.text.length : sum), 0);
   if (budget <= 0) {
     doc.warnings.push(`${name}: skipped — the document set is already very large.`);
     return;
   }
-  const limited = text.length > Math.min(budget, MAX_TEXT_PER_PART)
-    ? text.slice(0, Math.min(budget, MAX_TEXT_PER_PART))
-    : text;
+  const limited =
+    text.length > Math.min(budget, MAX_TEXT_PER_PART)
+      ? text.slice(0, Math.min(budget, MAX_TEXT_PER_PART))
+      : text;
   if (limited.length < text.length) {
-    doc.warnings.push(`${name}: very large — only the first ${limited.length.toLocaleString()} characters were read.`);
+    doc.warnings.push(
+      `${name}: very large — only the first ${limited.length.toLocaleString()} characters were read.`,
+    );
   }
   if (limited.trim()) doc.parts.push({ kind: "text", name, text: limited });
 }
@@ -122,7 +127,9 @@ async function collect(
       return;
     }
     if (imageCount(doc) >= MAX_IMAGE_PARTS) {
-      doc.warnings.push(`${name}: skipped — at most ${MAX_IMAGE_PARTS} images can be read per upload.`);
+      doc.warnings.push(
+        `${name}: skipped — at most ${MAX_IMAGE_PARTS} images can be read per upload.`,
+      );
       return;
     }
     doc.parts.push({ kind: "image", name, dataUrl: `data:${imageMime};base64,${toBase64(bytes)}` });
@@ -164,7 +171,9 @@ async function collectPdf(name: string, bytes: Uint8Array, doc: ExtractedDoc): P
       doc.parts.push({ kind: "pdf", name, base64: toBase64(bytes) });
       return;
     }
-    doc.warnings.push(`${name}: no readable text found and the file is too large to read as a document image.`);
+    doc.warnings.push(
+      `${name}: no readable text found and the file is too large to read as a document image.`,
+    );
   } catch (error) {
     doc.warnings.push(`${name}: could not be read as a PDF (${describeError(error)}).`);
   }
@@ -213,7 +222,9 @@ async function collectZip(
     let processed = 0;
     for (const [path, content] of Object.entries(entries)) {
       if (processed >= MAX_ZIP_ENTRIES) {
-        doc.warnings.push(`${name}: more than ${MAX_ZIP_ENTRIES} files inside — only the first ${MAX_ZIP_ENTRIES} were read.`);
+        doc.warnings.push(
+          `${name}: more than ${MAX_ZIP_ENTRIES} files inside — only the first ${MAX_ZIP_ENTRIES} were read.`,
+        );
         break;
       }
       if (path.includes("__MACOSX") || path.split("/").some((seg) => seg.startsWith("."))) continue;
@@ -227,7 +238,8 @@ async function collectZip(
       }
       processed += 1;
     }
-    if (processed === 0) doc.warnings.push(`${name}: the archive appears to be empty or its files were too large.`);
+    if (processed === 0)
+      doc.warnings.push(`${name}: the archive appears to be empty or its files were too large.`);
   } catch (error) {
     doc.warnings.push(`${name}: could not be opened as a ZIP archive (${describeError(error)}).`);
   }

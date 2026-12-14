@@ -25,9 +25,7 @@ export interface AnalysisDTO {
   updatedAt: string;
 }
 
-export type AnalyzeResult =
-  | { ok: true; analysis: AnalysisDTO }
-  | { ok: false; error: string };
+export type AnalyzeResult = { ok: true; analysis: AnalysisDTO } | { ok: false; error: string };
 
 export interface AnalysisListResult {
   ok: boolean;
@@ -74,9 +72,7 @@ export interface TrendReviewDTO {
   createdAt: string;
 }
 
-export type TrendReviewResult =
-  | { ok: true; review: TrendReviewDTO }
-  | { ok: false; error: string };
+export type TrendReviewResult = { ok: true; review: TrendReviewDTO } | { ok: false; error: string };
 
 export interface TrendReviewListResult {
   ok: boolean;

@@ -14,7 +14,7 @@ declare global {
 
 /** Public site key. When it is not set, CAPTCHA is completely disabled. */
 export const TURNSTILE_SITE_KEY: string | undefined =
-  (import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined)?.trim() || undefined;
+  (import.meta.env["VITE_TURNSTILE_SITE_KEY"] as string | undefined)?.trim() || undefined;
 
 const SCRIPT_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 

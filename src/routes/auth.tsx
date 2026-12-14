@@ -63,7 +63,8 @@ function AuthPage() {
       return "An account with this email already exists — try signing in instead.";
     if (/password should|weak|pwned|known to be/i.test(message))
       return `Choose a stronger password. ${PASSWORD_HINT}`;
-    if (/rate limit/i.test(message)) return "Too many attempts — please wait a moment and try again.";
+    if (/rate limit/i.test(message))
+      return "Too many attempts — please wait a moment and try again.";
     return "That didn't work. Please check your details and try again.";
   }
 

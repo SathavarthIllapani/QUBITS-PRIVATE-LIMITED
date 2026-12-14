@@ -29,8 +29,8 @@ function TermsPage() {
         <p className="text-sm leading-relaxed text-muted-foreground">
           The Lab Calculator is a support tool. It is not a laboratory information management system
           and has not been validated as a GxP or 21 CFR Part 11 system. Analysts remain responsible
-          for confirming source data, calculation choices and results against approved procedures and
-          raw records.
+          for confirming source data, calculation choices and results against approved procedures
+          and raw records.
         </p>
       </section>
 

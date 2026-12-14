@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { company } from "@/lib/company";
 import { buildMailtoUrl, CONTACT_TOPICS, configuredContactEmail } from "@/lib/contact";
 
-const contactEmail = configuredContactEmail(import.meta.env.VITE_CONTACT_EMAIL);
+const contactEmail = configuredContactEmail(import.meta.env["VITE_CONTACT_EMAIL"]);
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
