@@ -1,3 +1,4 @@
+import type { Sample } from "@/lib/samples";
 import { useState, useRef } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Save } from "lucide-react";
@@ -7,7 +8,15 @@ import { Label } from "@/components/ui/label";
 import { snapshot } from "@/lib/calculators/snapshot";
 import { saveRun } from "@/lib/calculators/save.functions";
 
-export function SaveRun({ method, values }: { method: string; values: Record<string, string> }) {
+export function SaveRun({
+  method,
+  values,
+  samples = [],
+}: {
+  samples?: Sample[];
+  method: string;
+  values: Record<string, string>;
+}) {
   const [sample, setSample] = useState("");
   const [batch, setBatch] = useState("");
   const client = useQueryClient();
@@ -33,6 +42,32 @@ export function SaveRun({ method, values }: { method: string; values: Record<str
   const saved = save.data === key;
   return (
     <div className="space-y-3 border-t pt-4">
+      {samples.length > 0 && (
+        <label className="block text-sm font-medium">
+          Use a registered sample
+          <select
+            aria-label="Use a registered sample"
+            disabled={save.isPending}
+            className="mt-2 block h-10 w-full rounded-lg border bg-background px-3"
+            value={
+              samples.find((s) => s.sample_id === sample && (s.batch_number ?? "") === batch)?.id ??
+              ""
+            }
+            onChange={(e) => {
+              const entry = samples.find((s) => s.id === e.target.value);
+              setSample(entry?.sample_id ?? "");
+              setBatch(entry?.batch_number ?? "");
+            }}
+          >
+            <option value="">Enter manually</option>
+            {samples.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.sample_id} · {s.batch_number ?? "No batch"} · {s.material} · {s.status}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor={method + "-sample"}>Sample ID</Label>

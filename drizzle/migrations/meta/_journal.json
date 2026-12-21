@@ -29,6 +29,13 @@
       "when": 1797825600000,
       "tag": "0003_calculation_runs",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797840000000,
+      "tag": "0004_lab_samples",
+      "breakpoints": true
     }
   ]
 }

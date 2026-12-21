@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect, lazy, Suspense } from "react";
 import {
+  ClipboardList,
   ArrowUpRight,
   ChartNoAxesCombined,
   FileCheck2,
@@ -25,6 +26,7 @@ import {
   getTrends,
 } from "@/lib/dashboard";
 
+const Samples = lazy(() => import("@/components/dashboard/Samples"));
 const Analytics = lazy(() => import("@/components/dashboard/Analytics"));
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
@@ -46,6 +48,7 @@ function Dashboard() {
 
 function Workspace({ id }: { id: string }) {
   const client = useQueryClient();
+  const [showSamples, setShowSamples] = useState(false);
   const [showAnalytics, setShowAnalytics] = useState(false);
   const [search, setSearch] = useState("");
   const methods = findMethods(search);
@@ -141,10 +144,25 @@ function Workspace({ id }: { id: string }) {
             variant="outline"
             className="border-white/40 bg-transparent text-white hover:bg-white/15 hover:text-white"
             aria-expanded={showAnalytics}
-            onClick={() => setShowAnalytics(!showAnalytics)}
+            onClick={() => {
+              setShowSamples(false);
+              setShowAnalytics(!showAnalytics);
+            }}
           >
             <ChartNoAxesCombined />
             {showAnalytics ? "Hide analytics" : "Calculation analytics"}
+          </Button>
+          <Button
+            variant="outline"
+            className="border-white/40 bg-transparent text-white hover:bg-white/15 hover:text-white"
+            aria-expanded={showSamples}
+            onClick={() => {
+              setShowAnalytics(false);
+              setShowSamples(!showSamples);
+            }}
+          >
+            <ClipboardList />
+            {showSamples ? "Hide samples" : "Samples & batches"}
           </Button>
         </div>
       </header>
@@ -169,6 +187,11 @@ function Workspace({ id }: { id: string }) {
           </div>
         ))}
       </dl>
+      {showSamples && (
+        <Suspense fallback={<p role="status">Loading samples…</p>}>
+          <Samples user={id} />
+        </Suspense>
+      )}
       {showAnalytics && (
         <Suspense fallback={<p role="status">Loading analytics…</p>}>
           <Analytics user={id} />
