@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState, useEffect } from "react";
+import { useState, useEffect, lazy, Suspense } from "react";
 import {
   ArrowUpRight,
   ChartNoAxesCombined,
@@ -25,6 +25,8 @@ import {
   getTrends,
 } from "@/lib/dashboard";
 
+const Analytics = lazy(() => import("@/components/dashboard/Analytics"));
+
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
     meta: [{ title: "Dashboard | Qubits Lab Calculator" }, { name: "robots", content: "noindex" }],
@@ -44,6 +46,7 @@ function Dashboard() {
 
 function Workspace({ id }: { id: string }) {
   const client = useQueryClient();
+  const [showAnalytics, setShowAnalytics] = useState(false);
   const [search, setSearch] = useState("");
   const methods = findMethods(search);
   const profile = useQuery({
@@ -134,6 +137,15 @@ function Workspace({ id }: { id: string }) {
               Review trends
             </Link>
           </Button>
+          <Button
+            variant="outline"
+            className="border-white/40 bg-transparent text-white hover:bg-white/15 hover:text-white"
+            aria-expanded={showAnalytics}
+            onClick={() => setShowAnalytics(!showAnalytics)}
+          >
+            <ChartNoAxesCombined />
+            {showAnalytics ? "Hide analytics" : "Calculation analytics"}
+          </Button>
         </div>
       </header>
       <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -157,6 +169,11 @@ function Workspace({ id }: { id: string }) {
           </div>
         ))}
       </dl>
+      {showAnalytics && (
+        <Suspense fallback={<p role="status">Loading analytics…</p>}>
+          <Analytics user={id} />
+        </Suspense>
+      )}
       <div className="grid items-start gap-6 lg:grid-cols-[1.5fr_1fr]">
         <section className="rounded-2xl border bg-card p-5 sm:p-6">
           <h2 className="font-display text-xl font-semibold">Calculators</h2>
