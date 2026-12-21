@@ -60,3 +60,57 @@ describe("run export", () => {
     );
   });
 });
+describe("A4 reports", () => {
+  it("shows the saved analyst, sample, batch and separate current profile data", () => {
+    const report = buildReport(makeEntry(), analyst)!;
+    report.audit.push(["Sample ID", "TEST-001"], ["Batch number", "BATCH-001"]);
+    const original = JSON.stringify(report);
+    const html = buildReportHtml(
+      report,
+      { display_name: "Different name", job_title: "QC <Lead>", organization: "A & B" },
+      new Date("2026-12-21T07:30:00Z"),
+    );
+    for (const value of [
+      "TEST-001",
+      "BATCH-001",
+      "A. Analyst",
+      "Current organization",
+      "A &amp; B",
+      "QC &lt;Lead&gt;",
+      "2026-12-21 07:30:00 UTC",
+      report.reportId,
+    ])
+      expect(html).toContain(value);
+    expect(html).not.toContain("Different name");
+    expect(JSON.stringify(report)).toBe(original);
+  });
+  it("includes the company mark, page counters and two unsigned review lines", () => {
+    const html = buildReportHtml(buildReport(makeEntry(), analyst)!);
+    for (const value of [
+      "qubits-logo.png",
+      "Qubits Private Limited",
+      "size:A4",
+      "counter(page)",
+      "counter(pages)",
+      "Prepared by",
+      "Reviewed by",
+    ])
+      expect(html).toContain(value);
+    expect(html).not.toContain("Current organization");
+  });
+  it("preserves warning text and escapes untrusted verdicts", () => {
+    const report = buildReport(makeEntry(), analyst)!;
+    report.verdicts = ["PASS", "FAIL", "WARN", "WATCH", "INFO"].map((status) => ({
+      status,
+      message: "<script>",
+    }));
+    const html = buildReportHtml(report);
+    expect(html.match(/class="review"/g)).toHaveLength(2);
+    expect(html).not.toContain("<script>");
+    expect(html).toContain("&lt;script&gt;");
+  });
+  it("never infers a pass from an empty verdict list", () => {
+    const report = buildReport(makeEntry(), analyst)!;
+    expect(buildReportHtml({ ...report, verdicts: [] })).toContain("No verdicts recorded");
+  });
+});

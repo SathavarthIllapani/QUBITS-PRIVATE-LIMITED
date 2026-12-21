@@ -3,6 +3,8 @@
  * including a basic audit trail (who, when, source file, formula reference).
  * Nothing is sent to a server — the report is built in the browser.
  */
+import { company } from "@/lib/company";
+import logo from "@/assets/qubits-logo.png.asset.json";
 import { CALCULATORS, type CalculatorDef } from "@/lib/calculators/registry";
 import type { AnalysisDTO } from "@/lib/analysis/types";
 
@@ -162,86 +164,147 @@ export function escapeHtml(value: string): string {
     .replace(/'/g, "&#39;");
 }
 
-function tableRows(rows: [string, string][]): string {
+type Profile = {
+  organization: string | null;
+  job_title: string | null;
+  display_name: string | null;
+};
+export async function reportProfile(id?: string): Promise<Profile | null> {
+  if (!id) return null;
+  try {
+    const { supabase } = await import("@/integrations/supabase/client");
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("display_name,organization,job_title")
+      .eq("id", id)
+      .single();
+    return error ? null : data;
+  } catch {
+    return null;
+  }
+}
+function tableRows(rows: [string, string][]) {
   return rows
-    .map(([k, v]) => `<tr><th>${escapeHtml(k)}</th><td>${escapeHtml(v)}</td></tr>`)
+    .map(([k, v]) => `<tr><th scope="row">${escapeHtml(k)}</th><td>${escapeHtml(v)}</td></tr>`)
     .join("");
 }
-
-export function buildReportHtml(report: ReportModel): string {
-  const verdicts = report.verdicts.length
-    ? report.verdicts
-        .map(
-          (v) =>
-            `<tr><th class="v-${escapeHtml(v.status.toLowerCase())}">${escapeHtml(v.status)}</th><td>${escapeHtml(v.message)}</td></tr>`,
-        )
-        .join("")
-    : `<tr><th>—</th><td>No verdicts recorded</td></tr>`;
-
+export function buildReportHtml(
+  report: ReportModel,
+  profile: Profile | null = null,
+  generated = new Date(),
+) {
+  const e = escapeHtml;
+  const audit = report.audit.filter(([k]) => k !== "Report ID" && k !== "Exported");
+  const job = profile?.job_title?.trim(),
+    org = profile?.organization?.trim();
+  if (job) audit.push(["Current job title", job]);
+  if (org) audit.push(["Current organization", org]);
+  const verdicts = report.verdicts
+    .map((v) => {
+      const status = v.status.toUpperCase();
+      const style =
+        status === "PASS"
+          ? "pass"
+          : status === "FAIL"
+            ? "fail"
+            : ["WATCH", "WARN", "REVIEW"].includes(status)
+              ? "review"
+              : "note";
+      return `<tr><th scope="row"><span class="${style}">${e(status)}</span></th><td>${e(v.message)}</td></tr>`;
+    })
+    .join("");
+  const stamp = generated.toISOString().replace("T", " ").slice(0, 19) + " UTC";
+  const mark = new URL(
+    logo.url,
+    typeof window === "undefined"
+      ? "https://qubitsprivatelimited.vercel.app"
+      : window.location.origin,
+  ).href;
   return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<title>${escapeHtml(report.fileBase)}</title>
+<html lang="en"><head><meta charset="utf-8"><title>${e(report.fileBase)}</title>
 <style>
-  @page { size: A4; margin: 16mm; }
-  body { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color: #111; font-size: 12px; line-height: 1.45; }
-  h1 { font-size: 18px; margin: 0 0 2px; }
-  h2 { font-size: 13px; margin: 18px 0 6px; padding-bottom: 3px; border-bottom: 1px solid #999; text-transform: uppercase; letter-spacing: .04em; }
-  .sub { color: #555; margin: 0 0 4px; }
-  table { width: 100%; border-collapse: collapse; }
-  th, td { text-align: left; vertical-align: top; padding: 4px 8px; border-bottom: 1px solid #ddd; }
-  th { width: 32%; font-weight: 600; color: #333; }
-  td { white-space: pre-wrap; word-break: break-word; }
-  .v-fail { color: #b91c1c; } .v-pass { color: #047857; } .v-watch { color: #b45309; }
-  .note { margin-top: 16px; padding: 8px 10px; border: 1px solid #ccc; background: #f6f6f6; font-size: 11px; }
-  .sign { margin-top: 28px; display: flex; gap: 24px; }
-  .sign div { flex: 1; border-top: 1px solid #333; padding-top: 4px; font-size: 11px; color: #333; }
+@page{size:A4;margin:13mm 15mm 18mm;
+ @bottom-left{content:"QUBITS    /    LAB CALCULATOR";font:8pt Arial;color:#40617c}
+ @bottom-right{content:"Page " counter(page) " of " counter(pages);font:8pt Arial;color:#40617c}}
+*{box-sizing:border-box;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+body{margin:0;font:9.5pt/1.35 Arial,sans-serif;color:#102c46;overflow-wrap:anywhere}
+header{display:flex;align-items:center;border-bottom:2pt solid #087771;padding-bottom:6pt;gap:9pt}
+img{width:42pt;height:42pt;object-fit:contain}
+strong{font-size:14pt}small{display:block;color:#45637b;font-size:8pt}
+aside{margin-left:auto;text-align:right;font-size:9pt;font-weight:bold;color:#075b91}
+aside small{font-weight:normal;margin-top:3pt}
+h1{font-size:16pt;line-height:1.15;margin:12pt 0 4pt}
+h2{font-size:9pt;letter-spacing:1pt;text-transform:uppercase;margin:11pt 0 3pt;color:#055887;break-after:avoid}
+p{margin:3pt 0}
+.formula{padding:6pt 8pt;background:#eff6fb;border-left:2pt solid #075b91;white-space:pre-wrap}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th,td{text-align:left;padding:3pt 6pt;border-bottom:.6pt solid #d5e1ea;vertical-align:top;white-space:pre-wrap;overflow-wrap:anywhere}
+th{width:34%;font-weight:normal;color:#36536c}
+tr{break-inside:avoid}
+.results td{font-weight:bold;color:#035892;background:#edf6fb}
+span{font-weight:bold;border-left:3pt solid;padding-left:6pt}
+.pass{color:#006a52}.fail{color:#ad1c2f}.review{color:#985000}.note{color:#345875}
+footer{break-inside:avoid;margin-top:12pt}
+footer p{font-size:8pt;color:#38536a;padding:6pt;border:1px solid #cadbe5}
+.sign{display:flex;gap:22pt;margin-top:11pt}
+.sign div{flex:1;font-size:9pt;font-weight:bold}
+.sign small{margin-top:24pt;padding-top:3pt;border-top:1px solid #516f83}
 </style></head><body>
-<h1>Qubits Private Limited — Lab Calculator report</h1>
-<p class="sub"><strong>${escapeHtml(report.title)}</strong></p>
-<p class="sub">Reference: ${escapeHtml(report.reference)}${report.formula ? `<br>Formula: ${escapeHtml(report.formula)}` : ""}</p>
-<h2>Audit trail</h2><table>${tableRows(report.audit)}</table>
+<header><img alt="Qubits" src="${e(mark)}"><div><strong>${e(company.name)}</strong><small>CIN ${e(company.cin)}</small></div>
+<aside>LAB CALCULATION REPORT<small>Generated ${stamp}</small></aside></header>
+<h1>${e(report.title)}</h1><small>Report ID &nbsp; ${e(report.reportId)}</small>
+<h2>Record details</h2><table>${tableRows(audit)}</table>
+<h2>Method</h2><p>${e(report.reference)}</p>${report.formula ? `<p class="formula">${e(report.formula)}</p>` : ""}
 <h2>Inputs</h2><table>${tableRows(report.inputs)}</table>
-<h2>Results</h2><table>${tableRows(report.outputs)}</table>
-<h2>Verdicts</h2><table>${verdicts}</table>
-<div class="note">${escapeHtml(REPORT_DISCLAIMER)}</div>
-<div class="sign"><div>Prepared by (name / signature / date)</div><div>Reviewed by (name / signature / date)</div></div>
+<h2>Results</h2><table class="results">${tableRows(report.outputs)}</table>
+<h2>Verdicts</h2>${verdicts ? `<table>${verdicts}</table>` : "<p>No verdicts recorded</p>"}
+<footer><p>${e(REPORT_DISCLAIMER)}</p>
+<div class="sign"><div>Prepared by<small>Name / Signature / Date</small></div><div>Reviewed by<small>Name / Signature / Date</small></div></div></footer>
 </body></html>`;
 }
 
-/**
- * Opens the browser print dialog for the report; choose "Save as PDF".
- * Uses a hidden iframe so pop-up blockers are not triggered.
- */
-export function printRunAsPdf(entry: AnalysisDTO, analyst: ExportAnalyst): boolean {
+export function printRunAsPdf(
+  entry: AnalysisDTO,
+  analyst: ExportAnalyst,
+  profile: Profile | null = null,
+) {
   const report = buildReport(entry, analyst);
-  return report ? printReport(report) : false;
+  return report ? printReport(report, profile) : false;
 }
-
-export function printReport(report: ReportModel) {
+export async function printReport(report: ReportModel, profile: Profile | null = null) {
   if (typeof document === "undefined") return false;
-
   const frame = document.createElement("iframe");
   frame.setAttribute("aria-hidden", "true");
-  frame.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;";
+  frame.style.cssText = "position:fixed;left:-300mm;top:0;width:210mm;height:297mm;border:0;";
   document.body.appendChild(frame);
-
-  const frameDoc = frame.contentDocument;
-  const frameWin = frame.contentWindow;
-  if (!frameDoc || !frameWin) {
-    frame.remove();
+  const cleanup = () => frame.remove();
+  try {
+    const doc = frame.contentDocument,
+      win = frame.contentWindow;
+    if (!doc || !win) {
+      cleanup();
+      return false;
+    }
+    doc.open();
+    doc.write(buildReportHtml(report, profile));
+    doc.close();
+    const image = doc.images[0];
+    if (image) {
+      // Keep the text letterhead when the logo is unavailable.
+      try {
+        await image.decode();
+      } catch {
+        image.remove();
+      }
+    }
+    await doc.fonts?.ready;
+    win.addEventListener("afterprint", cleanup, { once: true });
+    window.setTimeout(cleanup, 120000);
+    win.focus();
+    win.print();
+    return true;
+  } catch {
+    cleanup();
     return false;
   }
-
-  frameDoc.open();
-  frameDoc.write(buildReportHtml(report));
-  frameDoc.close();
-
-  const cleanup = () => frame.remove();
-  frameWin.addEventListener("afterprint", cleanup);
-  window.setTimeout(cleanup, 120_000);
-  window.setTimeout(() => {
-    frameWin.focus();
-    frameWin.print();
-  }, 250);
-  return true;
 }

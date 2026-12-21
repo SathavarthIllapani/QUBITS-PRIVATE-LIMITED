@@ -58,7 +58,7 @@ import {
   saveReviewedAnalysis,
 } from "@/lib/analysis/functions";
 import { CALCULATORS, type CalculatorDef } from "@/lib/calculators/registry";
-import { canExport, exportRunToExcel, printRunAsPdf } from "@/lib/analysis/export";
+import { canExport, exportRunToExcel, reportProfile, printRunAsPdf } from "@/lib/analysis/export";
 import { RunHistoryDialog } from "@/components/analysis/RunHistoryDialog";
 
 interface ReviewSelection {
@@ -110,8 +110,15 @@ export function UploadAnalyzer() {
     }
   }
 
-  function handlePdfExport(entry: AnalysisDTO) {
-    if (!printRunAsPdf(entry, analyst)) {
+  async function handlePdfExport(entry: AnalysisDTO) {
+    const profile = await reportProfile(user?.id);
+    if (
+      !(await printRunAsPdf(
+        entry,
+        { ...analyst, name: profile?.display_name?.trim() || analyst.name },
+        profile,
+      ))
+    ) {
       toast.error("Could not open the PDF report.");
       return;
     }
