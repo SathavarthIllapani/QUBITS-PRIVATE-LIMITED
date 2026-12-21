@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useMatches,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -137,17 +138,26 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 function RootComponent() {
+  const lab = useMatches({
+    select: (matches) => matches.some((m) => m.routeId === "/_authenticated"),
+  });
   const { queryClient } = Route.useRouteContext();
 
   return (
     <QueryClientProvider client={queryClient}>
       <div className="flex min-h-screen flex-col bg-background">
-        <SiteHeader />
-        <main className="flex-1">
-          {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+        {lab ? (
           <Outlet />
-        </main>
-        <SiteFooter />
+        ) : (
+          <>
+            <SiteHeader />
+            <main className="flex-1">
+              {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+              <Outlet />
+            </main>
+            <SiteFooter />
+          </>
+        )}
         <Toaster />
       </div>
     </QueryClientProvider>

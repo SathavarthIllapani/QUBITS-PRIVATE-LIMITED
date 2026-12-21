@@ -1,8 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState, useEffect, lazy, Suspense } from "react";
+import { useState, useEffect } from "react";
 import {
-  ClipboardList,
   ArrowUpRight,
   ChartNoAxesCombined,
   FileCheck2,
@@ -26,10 +25,6 @@ import {
   getTrends,
 } from "@/lib/dashboard";
 
-const Reviews = lazy(() => import("@/components/dashboard/Reviews"));
-const Samples = lazy(() => import("@/components/dashboard/Samples"));
-const Analytics = lazy(() => import("@/components/dashboard/Analytics"));
-
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
     meta: [{ title: "Dashboard | Qubits Lab Calculator" }, { name: "robots", content: "noindex" }],
@@ -49,9 +44,6 @@ function Dashboard() {
 
 function Workspace({ id }: { id: string }) {
   const client = useQueryClient();
-  const [showReviews, setShowReviews] = useState(false);
-  const [showSamples, setShowSamples] = useState(false);
-  const [showAnalytics, setShowAnalytics] = useState(false);
   const [search, setSearch] = useState("");
   const methods = findMethods(search);
   const profile = useQuery({
@@ -113,23 +105,43 @@ function Workspace({ id }: { id: string }) {
   const failed = docs.isError || trends.isError || runs.isError;
   const pending = docs.isPending || trends.isPending || runs.isPending;
   return (
-    <div className="mx-auto max-w-6xl space-y-7 px-4 py-8 sm:px-6 sm:py-12">
-      <header className="relative isolate overflow-hidden rounded-3xl bg-linear-to-br from-[#073560] via-[#075a92] to-[#087771] p-7 text-white sm:p-10">
-        <div
+    <div className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-7">
+      <header className="relative isolate overflow-hidden rounded-2xl bg-linear-to-r from-[#0c345e] via-[#10558a] to-[#086c74] p-6 text-white sm:p-8">
+        <svg
           aria-hidden="true"
-          className="absolute -right-10 -top-20 -z-10 size-80 rounded-full border border-white/15 ring-32 ring-white/5"
-        />
+          className="pointer-events-none absolute inset-y-0 right-0 -z-10 hidden h-full w-2/5 sm:block"
+          viewBox="0 0 400 180"
+          preserveAspectRatio="none"
+        >
+          <defs>
+            <pattern id="traceGrid" width="25" height="22" patternUnits="userSpaceOnUse">
+              <path d="M25 0H0V22" fill="none" stroke="#fff" opacity=".14" />
+            </pattern>
+            <linearGradient id="traceFill" x2="0" y2="1">
+              <stop stopColor="#73f9da" stopOpacity=".45" />
+              <stop offset="1" stopColor="#73f9da" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <rect width="400" height="180" fill="url(#traceGrid)" />
+          <path
+            d="M0 142 Q45 139 65 141 C85 141 82 97 92 97 S98 141 124 141 H160 C184 141 179 28 194 28 S204 141 236 141 Q252 140 264 141 C280 141 277 75 289 75 S296 141 320 141 C337 141 336 113 343 113 S348 141 380 141 H400V190H0"
+            fill="url(#traceFill)"
+            stroke="#8bf7df"
+            strokeWidth="2"
+            opacity=".8"
+          />
+        </svg>
         <p className="mb-2 text-xs font-semibold uppercase tracking-[.18em] text-teal-100">
-          Analyst dashboard
+          Analyst overview
         </p>
-        <h1 className="break-words font-display text-3xl font-bold tracking-tight sm:text-4xl">
+        <h1 className="break-words font-display text-3xl font-bold tracking-tight sm:max-w-[60%]">
           {profile.data ? "Welcome, " + profile.data : "Lab workspace"}
         </h1>
-        <div className="mt-6 flex flex-wrap gap-3">
+        <div className="mt-5 flex flex-wrap gap-3">
           <Button asChild className="bg-white text-[#075a92] hover:bg-blue-50">
-            <Link to="/tools" search={{ workflow: "upload" }}>
-              <Upload />
-              Upload &amp; analyse
+            <Link to="/tools" search={{ workflow: "assay-potency" }}>
+              <FlaskConical />
+              New calculation
             </Link>
           </Button>
           <Button
@@ -137,53 +149,14 @@ function Workspace({ id }: { id: string }) {
             variant="outline"
             className="border-white/40 bg-transparent text-white hover:bg-white/15 hover:text-white"
           >
-            <Link to="/tools" search={{ workflow: "trend" }}>
-              <ChartNoAxesCombined />
-              Review trends
+            <Link to="/tools" search={{ workflow: "upload" }}>
+              <Upload />
+              Upload &amp; analyse
             </Link>
-          </Button>
-          <Button
-            variant="outline"
-            className="border-white/40 bg-transparent text-white hover:bg-white/15 hover:text-white"
-            aria-expanded={showAnalytics}
-            onClick={() => {
-              setShowSamples(false);
-              setShowReviews(false);
-              setShowAnalytics(!showAnalytics);
-            }}
-          >
-            <ChartNoAxesCombined />
-            {showAnalytics ? "Hide analytics" : "Calculation analytics"}
-          </Button>
-          <Button
-            variant="outline"
-            className="border-white/40 bg-transparent text-white hover:bg-white/15 hover:text-white"
-            aria-expanded={showSamples}
-            onClick={() => {
-              setShowAnalytics(false);
-              setShowReviews(false);
-              setShowSamples(!showSamples);
-            }}
-          >
-            <ClipboardList />
-            {showSamples ? "Hide samples" : "Samples & batches"}
-          </Button>
-          <Button
-            variant="outline"
-            className="border-white/40 bg-transparent text-white hover:bg-white/15 hover:text-white"
-            aria-expanded={showReviews}
-            onClick={() => {
-              setShowAnalytics(false);
-              setShowSamples(false);
-              setShowReviews(!showReviews);
-            }}
-          >
-            <FileCheck2 />
-            {showReviews ? "Hide reviews" : "Approvals"}
           </Button>
         </div>
       </header>
-      <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {(
           [
             ["Saved calculations", runs.data?.total, Calculator],
@@ -192,34 +165,16 @@ function Workspace({ id }: { id: string }) {
             ["Trend reviews", trends.data?.total, ChartNoAxesCombined],
           ] as const
         ).map(([title, value, Icon]) => (
-          <div
-            key={title}
-            className="flex items-center justify-between rounded-2xl border bg-card p-5 shadow-sm"
-          >
+          <div key={title} className="space-y-3 rounded-xl border bg-card p-4 shadow-xs">
             <dt className="flex items-center gap-3 text-sm font-medium">
               <Icon aria-hidden="true" className="size-5 text-primary" />
               {title}
             </dt>
-            <dd className="text-2xl font-semibold tabular-nums">{value ?? "—"}</dd>
+            <dd className="text-3xl font-semibold tabular-nums">{value ?? "—"}</dd>
           </div>
         ))}
       </dl>
-      {showReviews && (
-        <Suspense fallback={<p>Loading reviews…</p>}>
-          <Reviews user={id} />
-        </Suspense>
-      )}
-      {showSamples && (
-        <Suspense fallback={<p role="status">Loading samples…</p>}>
-          <Samples user={id} />
-        </Suspense>
-      )}
-      {showAnalytics && (
-        <Suspense fallback={<p role="status">Loading analytics…</p>}>
-          <Analytics user={id} />
-        </Suspense>
-      )}
-      <div className="grid items-start gap-6 lg:grid-cols-[1.5fr_1fr]">
+      <div className="grid items-start gap-6 xl:grid-cols-[1.3fr_1fr]">
         <section className="rounded-2xl border bg-card p-5 sm:p-6">
           <h2 className="font-display text-xl font-semibold">Calculators</h2>
           <div className="relative mt-4">
