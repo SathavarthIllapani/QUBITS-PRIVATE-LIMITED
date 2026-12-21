@@ -11,7 +11,12 @@ import { useAuthSession } from "@/hooks/use-auth-session";
 import { supabase } from "@/integrations/supabase/client";
 import { CALCULATORS } from "@/lib/calculators/registry";
 import { listRuns, readRun, describeRun, emptyFilters, pageSize } from "@/lib/calculators/history";
-import { exportReportToExcel, printReport, REPORT_DISCLAIMER } from "@/lib/analysis/export";
+import {
+  exportReportToExcel,
+  reportProfile,
+  printReport,
+  REPORT_DISCLAIMER,
+} from "@/lib/analysis/export";
 
 export const Route = createFileRoute("/_authenticated/history")({
   validateSearch: (search: Record<string, unknown>): { run?: string } => {
@@ -234,7 +239,8 @@ function Detail({ user, id }: { user: string; id: string }) {
     setError("");
     try {
       if (excel) await exportReportToExcel(report);
-      else if (!printReport(report)) setError("Printing unavailable.");
+      else if (!(await printReport(report, await reportProfile(user))))
+        setError("Printing unavailable.");
     } catch {
       setError("Could not export this report. Please try again.");
     }
