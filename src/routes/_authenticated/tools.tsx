@@ -1,5 +1,5 @@
 import { validateWorkflow } from "@/lib/workflow";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { FlaskConical, Scale, TrendingUp, Upload } from "lucide-react";
 
 import { CalculatorCard } from "@/components/calculator/CalculatorCard";
@@ -8,14 +8,19 @@ import { UploadAnalyzer } from "@/components/analysis/UploadAnalyzer";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   CATEGORY_META,
+  CALCULATORS,
   calculatorsByCategory,
   type CalculatorCategory,
 } from "@/lib/calculators/registry";
 
 export const Route = createFileRoute("/_authenticated/tools")({
-  validateSearch: (search: Record<string, unknown>) => ({
-    workflow: validateWorkflow(search["workflow"]),
-  }),
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { workflow: ReturnType<typeof validateWorkflow>; method?: string } => {
+    const workflow = validateWorkflow(search["workflow"]);
+    const method = CALCULATORS.find((c) => c.category === workflow && c.id === search["method"]);
+    return { workflow, ...(method ? { method: method.id } : {}) };
+  },
   head: () => ({
     meta: [
       {
@@ -57,7 +62,8 @@ const TABS = [
 ] as const;
 
 function ToolsPage() {
-  const { workflow } = Route.useSearch();
+  const { workflow, method } = Route.useSearch();
+  const navigate = Route.useNavigate();
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
@@ -66,13 +72,15 @@ function ToolsPage() {
           Lab calculator
         </h1>
         <p className="mt-3 text-lg leading-relaxed text-muted-foreground">
-          Every formula runs live from a single, extensible registry — add a new method and the tool
-          picks it up. Results are checked against the IPC acceptance limits as you type, and
-          everything you save stays in your private history.
+          Choose a calculator for live results, or upload a document to review and save a run.
         </p>
       </header>
 
-      <Tabs defaultValue={workflow} className="mt-8 gap-6">
+      <Tabs
+        value={workflow}
+        onValueChange={(value) => void navigate({ search: { workflow: validateWorkflow(value) } })}
+        className="mt-8 gap-6"
+      >
         <TabsList className="h-auto w-full flex-wrap justify-start gap-1 bg-secondary/60 p-1.5">
           {TABS.map((tab) => {
             const Icon = tab.icon;
@@ -103,10 +111,21 @@ function ToolsPage() {
             <p className="mb-5 max-w-2xl text-sm leading-relaxed text-muted-foreground">
               {CATEGORY_META[category].blurb}
             </p>
-            <div className="grid gap-6 xl:grid-cols-2">
-              {calculatorsByCategory(category).map((def) => (
-                <CalculatorCard key={def.id} def={def} />
-              ))}
+            {method && (
+              <Link
+                to="/tools"
+                search={{ workflow: category }}
+                className="mb-5 inline-block text-sm font-medium text-primary hover:underline"
+              >
+                ← Show all {CATEGORY_META[category].label} calculators
+              </Link>
+            )}
+            <div className={method ? "max-w-3xl" : "grid gap-6 xl:grid-cols-2"}>
+              {calculatorsByCategory(category)
+                .filter((c) => !method || method === c.id)
+                .map((def) => (
+                  <CalculatorCard key={def.id} def={def} />
+                ))}
             </div>
           </TabsContent>
         ))}
