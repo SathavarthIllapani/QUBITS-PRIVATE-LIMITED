@@ -40,11 +40,14 @@ export function CalculatorCard({
   def,
   initialValues,
   onChange,
+  saveControls,
 }: {
   def: CalculatorDef;
   initialValues?: Record<string, string>;
+  saveControls?: (values: Record<string, string>) => React.ReactNode;
   onChange?: (result: CalculatorCardResult) => void;
 }) {
+  const [resetId, setResetId] = useState(0);
   const defaults = useMemo(() => {
     const v: Record<string, string> = {};
     for (const field of def.fields) v[field.key] = field.defaultValue ?? "";
@@ -149,7 +152,10 @@ export function CalculatorCard({
               variant="ghost"
               size="sm"
               className="h-7 gap-1.5 px-2 text-xs text-muted-foreground"
-              onClick={() => setValues(base)}
+              onClick={() => {
+                setValues(base);
+                setResetId((i) => i + 1);
+              }}
             >
               <RotateCcw className="h-3 w-3" /> Reset
             </Button>
@@ -209,6 +215,7 @@ export function CalculatorCard({
             </ul>
           ) : null}
         </div>
+        {saveControls && <div key={resetId}>{saveControls(values)}</div>}
       </CardContent>
     </Card>
   );

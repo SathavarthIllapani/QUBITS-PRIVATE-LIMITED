@@ -8,6 +8,39 @@ export type Database = {
   };
   public: {
     Tables: {
+      calculation_runs: {
+        Row: {
+          id: string;
+          created_at: string;
+          user_id: string;
+          analyst_name: string;
+          sample_id: string;
+          batch_number: string | null;
+          calculator_id: string;
+          method_title: string;
+          method_reference: string;
+          formula: string | null;
+          inputs: Json;
+          outputs: Json;
+          verdicts: Json;
+        };
+        Insert: {
+          id: string;
+          user_id: string;
+          analyst_name: string;
+          sample_id: string;
+          batch_number: string | null;
+          calculator_id: string;
+          method_title: string;
+          method_reference: string;
+          formula: string | null;
+          inputs: Json;
+          outputs: Json;
+          verdicts: Json;
+        };
+        Update: Record<string, never>;
+        Relationships: [];
+      };
       analyses: {
         Row: {
           calculator_id: string | null;
