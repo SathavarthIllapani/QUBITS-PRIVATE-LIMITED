@@ -1,3 +1,4 @@
+import { validateWorkflow } from "@/lib/workflow";
 import logoAsset from "@/assets/qubits-logo.png.asset.json";
 import { TURNSTILE_SITE_KEY, TurnstileWidget } from "@/components/auth/TurnstileWidget";
 import { Button } from "@/components/ui/button";
@@ -13,6 +14,16 @@ import { Loader2 } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 
 export const Route = createFileRoute("/auth")({
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { mode?: Mode; workflow?: string; next?: "profile" } => {
+    const mode = search["mode"];
+    return {
+      ...(search["next"] === "profile" ? { next: "profile" } : {}),
+      ...(mode === "forgot" || mode === "signup" ? { mode } : {}),
+      ...(search["workflow"] ? { workflow: validateWorkflow(search["workflow"]) } : {}),
+    };
+  },
   head: () => ({
     meta: [
       { title: "Sign in | Qubits Lab Calculator" },
@@ -37,7 +48,8 @@ const MODE_LABELS: Record<Mode, string> = {
 function AuthPage() {
   const navigate = useNavigate();
   const { user, loading } = useAuthSession();
-  const [mode, setMode] = useState<Mode>("signin");
+  const { mode = "signin", workflow: requested, next: destination } = Route.useSearch();
+  const workflow = validateWorkflow(requested);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -47,12 +59,29 @@ function AuthPage() {
   const [captchaReset, setCaptchaReset] = useState(0);
   const [lockedUntil, setLockedUntil] = useState(0);
 
-  // Already signed in: the calculator is the only destination.
+  function changeMode(next: Mode, message: string | null = null) {
+    setPassword("");
+    setNotice(message);
+    void navigate({
+      to: "/auth",
+      search: {
+        ...(destination ? { next: destination } : { workflow }),
+        ...(next === "signin" ? {} : { mode: next }),
+      },
+      replace: true,
+    });
+  }
+
+  // Session changes also cover signups that sign in immediately.
   useEffect(() => {
     if (!loading && user) {
-      void navigate({ to: "/tools", search: { workflow: "assay-potency" } });
+      if (destination === "profile") {
+        void navigate({ to: "/profile", replace: true });
+        return;
+      }
+      void navigate({ to: "/tools", search: { workflow }, replace: true });
     }
-  }, [loading, user]);
+  }, [loading, user, navigate, workflow, destination]);
 
   function friendlyError(error: unknown): string {
     const message = error instanceof Error ? error.message : String(error ?? "");
@@ -63,8 +92,14 @@ function AuthPage() {
       return "An account with this email already exists — try signing in instead.";
     if (/password should|weak|pwned|known to be/i.test(message))
       return `Choose a stronger password. ${PASSWORD_HINT}`;
-    if (/rate limit/i.test(message))
+    if (/failed to fetch|network error|load failed|fetch failed|networkerror/i.test(message))
+      return "We couldn't reach the sign-in service. Check your connection and try again.";
+    if (
+      /rate limit|too many requests/i.test(message) ||
+      (error instanceof Error && "status" in error && error.status === 429)
+    )
       return "Too many attempts — please wait a moment and try again.";
+    if (mode === "forgot") return "We couldn't request a reset link. Please try again later.";
     return "That didn't work. Please check your details and try again.";
   }
 
@@ -97,7 +132,6 @@ function AuthPage() {
           options: captchaOptions,
         });
         if (error) throw error;
-        await navigate({ to: "/tools", search: { workflow: "assay-potency" } });
       } else if (mode === "signup") {
         const { data, error } = await supabase.auth.signUp({
           email,
@@ -105,11 +139,8 @@ function AuthPage() {
           options: { emailRedirectTo: window.location.origin, ...captchaOptions },
         });
         if (error) throw error;
-        if (data.session) {
-          await navigate({ to: "/tools", search: { workflow: "assay-potency" } });
-        } else {
-          setNotice("Account created. Check your email to confirm it, then sign in here.");
-          setMode("signin");
+        if (!data.session) {
+          changeMode("signin", "Check your inbox for a confirmation link before signing in.");
         }
       } else {
         const { error } = await supabase.auth.resetPasswordForEmail(email, {
@@ -156,7 +187,9 @@ function AuthPage() {
             <p className="mt-1 text-sm text-muted-foreground">
               {mode === "forgot"
                 ? "Enter your email and we'll send a reset link."
-                : "Sign in to upload documents, save runs and follow trends."}
+                : mode === "signup"
+                  ? "Create an account to save your calculations and review trends."
+                  : "Sign in to upload documents, save runs and follow trends."}
             </p>
           </div>
 
@@ -199,7 +232,10 @@ function AuthPage() {
           </form>
 
           {notice ? (
-            <p className="w-full rounded-lg border border-border bg-secondary/50 px-3 py-2 text-center text-sm leading-snug text-foreground">
+            <p
+              role="status"
+              className="w-full rounded-lg border border-border bg-secondary/50 px-3 py-2 text-center text-sm leading-snug text-foreground"
+            >
               {notice}
             </p>
           ) : null}
@@ -210,10 +246,8 @@ function AuthPage() {
                 <button
                   type="button"
                   className="text-primary hover:underline"
-                  onClick={() => {
-                    setMode("forgot");
-                    setNotice(null);
-                  }}
+                  disabled={busy}
+                  onClick={() => changeMode("forgot")}
                 >
                   Forgot your password?
                 </button>
@@ -222,10 +256,8 @@ function AuthPage() {
                   <button
                     type="button"
                     className="text-primary hover:underline"
-                    onClick={() => {
-                      setMode("signup");
-                      setNotice(null);
-                    }}
+                    disabled={busy}
+                    onClick={() => changeMode("signup")}
                   >
                     Create an account
                   </button>
@@ -235,10 +267,8 @@ function AuthPage() {
               <button
                 type="button"
                 className="text-primary hover:underline"
-                onClick={() => {
-                  setMode("signin");
-                  setNotice(null);
-                }}
+                disabled={busy}
+                onClick={() => changeMode("signin")}
               >
                 Back to sign in
               </button>

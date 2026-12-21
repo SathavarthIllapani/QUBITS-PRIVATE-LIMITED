@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { FlaskConical } from "lucide-react";
+import { useAuthSession } from "@/hooks/use-auth-session";
+import { FlaskConical, CircleUserRound } from "lucide-react";
 
 import logoAsset from "@/assets/qubits-logo.png.asset.json";
 import { Button } from "@/components/ui/button";
@@ -12,6 +13,7 @@ const NAV_LINKS = [
 ] as const;
 
 export function SiteHeader() {
+  const { user } = useAuthSession();
   return (
     <header className="sticky top-0 z-40 border-b border-border/70 bg-background/90 backdrop-blur">
       <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
@@ -54,13 +56,27 @@ export function SiteHeader() {
             Try demo
           </Link>
         </nav>
-        <Button asChild size="sm" className="shrink-0 gap-2">
-          <Link to="/tools" search={{ workflow: "assay-potency" }}>
-            <FlaskConical className="h-4 w-4" />
-            <span className="hidden sm:inline">Open calculator</span>
-            <span className="sm:hidden">Calculator</span>
-          </Link>
-        </Button>
+        <div className="flex shrink-0 items-center gap-2">
+          {user && (
+            <Button variant="ghost" size="sm" asChild>
+              <Link
+                to="/profile"
+                aria-label="My profile"
+                activeProps={{ className: "bg-secondary text-primary" }}
+              >
+                <CircleUserRound aria-hidden="true" />
+                <span className="hidden sm:inline">My profile</span>
+              </Link>
+            </Button>
+          )}
+          <Button asChild size="sm" className="shrink-0 gap-2">
+            <Link to="/tools" search={{ workflow: "assay-potency" }}>
+              <FlaskConical className="h-4 w-4" />
+              <span className="hidden sm:inline">Open calculator</span>
+              <span className="sm:hidden">Calculator</span>
+            </Link>
+          </Button>
+        </div>
       </div>
     </header>
   );

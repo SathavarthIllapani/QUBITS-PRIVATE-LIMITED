@@ -1,3 +1,4 @@
+import { validateWorkflow } from "@/lib/workflow";
 import { createFileRoute } from "@tanstack/react-router";
 import { FlaskConical, Scale, TrendingUp, Upload } from "lucide-react";
 
@@ -10,13 +11,6 @@ import {
   calculatorsByCategory,
   type CalculatorCategory,
 } from "@/lib/calculators/registry";
-
-const TOOL_WORKFLOWS = ["assay-potency", "dilution-preparation", "upload", "trend"] as const;
-type ToolWorkflow = (typeof TOOL_WORKFLOWS)[number];
-
-function validateWorkflow(value: unknown): ToolWorkflow {
-  return TOOL_WORKFLOWS.find((workflow) => workflow === value) ?? "assay-potency";
-}
 
 export const Route = createFileRoute("/_authenticated/tools")({
   validateSearch: (search: Record<string, unknown>) => ({
