@@ -1,3 +1,7 @@
+vi.mock("@/components/dashboard/Notifications", () => ({
+  NotificationBell: () => null,
+  PendingTasks: () => null,
+}));
 import { afterEach, it, expect, vi } from "vitest";
 import {
   createMemoryHistory,
