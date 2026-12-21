@@ -71,10 +71,14 @@ function ToolsPage() {
   const navigate = Route.useNavigate();
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
+    <div className="mx-auto w-full max-w-6xl px-4 py-7 sm:px-7">
       <header className="max-w-2xl">
         <h1 className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-          Lab calculator
+          {workflow === "upload"
+            ? "Upload & analyse"
+            : workflow === "trend"
+              ? "Trend review"
+              : "Lab calculator"}
         </h1>
         <p className="mt-3 text-lg leading-relaxed text-muted-foreground">
           Choose a calculator for live results, save a calculation with a sample ID, or upload a
@@ -132,7 +136,7 @@ function ToolsPage() {
                 ← Show all {CATEGORY_META[category].label} calculators
               </Link>
             )}
-            <div className={method ? "max-w-3xl" : "grid gap-6 xl:grid-cols-2"}>
+            <div className={method ? "max-w-3xl" : "grid gap-6 min-[1400px]:grid-cols-2"}>
               {calculatorsByCategory(category)
                 .filter((c) => !method || method === c.id)
                 .map((def) => (

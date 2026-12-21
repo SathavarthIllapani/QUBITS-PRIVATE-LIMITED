@@ -1,3 +1,4 @@
+import { labDestination } from "@/lib/lab-destination";
 import { validateWorkflow } from "@/lib/workflow";
 import logoAsset from "@/assets/qubits-logo.png.asset.json";
 import { TURNSTILE_SITE_KEY, TurnstileWidget } from "@/components/auth/TurnstileWidget";
@@ -16,11 +17,15 @@ import { useEffect, useState, type FormEvent } from "react";
 export const Route = createFileRoute("/auth")({
   validateSearch: (
     search: Record<string, unknown>,
-  ): { mode?: Mode; workflow?: string; next?: "profile" | "history" } => {
+  ): {
+    mode?: Mode;
+    workflow?: string;
+    next?: "profile" | "history" | "samples" | "analytics" | "approvals";
+  } => {
     const mode = search["mode"];
+    const next = labDestination(search["next"]);
     return {
-      ...(search["next"] === "history" ? { next: "history" } : {}),
-      ...(search["next"] === "profile" ? { next: "profile" } : {}),
+      ...(next ? { next } : {}),
       ...(mode === "forgot" || mode === "signup" ? { mode } : {}),
       ...(search["workflow"] ? { workflow: validateWorkflow(search["workflow"]) } : {}),
     };
@@ -76,12 +81,8 @@ function AuthPage() {
   // Session changes also cover signups that sign in immediately.
   useEffect(() => {
     if (!loading && user) {
-      if (destination === "history") {
-        void navigate({ to: "/history", replace: true });
-        return;
-      }
-      if (destination === "profile") {
-        void navigate({ to: "/profile", replace: true });
+      if (destination) {
+        void navigate({ to: `/${destination}` as const, replace: true });
         return;
       }
       if (!requested) {
