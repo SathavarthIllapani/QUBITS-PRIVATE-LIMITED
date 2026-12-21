@@ -16,9 +16,10 @@ import { useEffect, useState, type FormEvent } from "react";
 export const Route = createFileRoute("/auth")({
   validateSearch: (
     search: Record<string, unknown>,
-  ): { mode?: Mode; workflow?: string; next?: "profile" } => {
+  ): { mode?: Mode; workflow?: string; next?: "profile" | "history" } => {
     const mode = search["mode"];
     return {
+      ...(search["next"] === "history" ? { next: "history" } : {}),
       ...(search["next"] === "profile" ? { next: "profile" } : {}),
       ...(mode === "forgot" || mode === "signup" ? { mode } : {}),
       ...(search["workflow"] ? { workflow: validateWorkflow(search["workflow"]) } : {}),
@@ -75,6 +76,10 @@ function AuthPage() {
   // Session changes also cover signups that sign in immediately.
   useEffect(() => {
     if (!loading && user) {
+      if (destination === "history") {
+        void navigate({ to: "/history", replace: true });
+        return;
+      }
       if (destination === "profile") {
         void navigate({ to: "/profile", replace: true });
         return;
