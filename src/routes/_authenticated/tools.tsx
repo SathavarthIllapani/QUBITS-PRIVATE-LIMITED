@@ -1,3 +1,5 @@
+import { useAuthSession } from "@/hooks/use-auth-session";
+import { useSamples } from "@/lib/samples";
 import { SaveRun } from "@/components/calculator/SaveRun";
 import { validateWorkflow } from "@/lib/workflow";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -63,6 +65,8 @@ const TABS = [
 ] as const;
 
 function ToolsPage() {
+  const { user } = useAuthSession();
+  const samples = useSamples(user?.id ?? "");
   const { workflow, method } = Route.useSearch();
   const navigate = Route.useNavigate();
 
@@ -135,7 +139,14 @@ function ToolsPage() {
                   <CalculatorCard
                     key={def.id}
                     def={def}
-                    saveControls={(values) => <SaveRun method={def.id} values={values} />}
+                    saveControls={(values) => (
+                      <SaveRun
+                        key={user?.id}
+                        samples={samples.data ?? []}
+                        method={def.id}
+                        values={values}
+                      />
+                    )}
                   />
                 ))}
             </div>

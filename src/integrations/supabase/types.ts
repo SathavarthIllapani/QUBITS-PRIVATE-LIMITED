@@ -8,6 +8,34 @@ export type Database = {
   };
   public: {
     Tables: {
+      lab_samples: {
+        Row: {
+          id: string;
+          user_id: string;
+          created_at: string;
+          sample_id: string;
+          batch_number: string | null;
+          material: string;
+          manufactured_on: string | null;
+          expires_on: string | null;
+          status: string;
+        };
+        Insert: {
+          sample_id: string;
+          batch_number?: string | null;
+          material: string;
+          manufactured_on?: string | null;
+          expires_on?: string | null;
+          status?: string;
+        };
+        Update: {
+          material?: string;
+          manufactured_on?: string | null;
+          expires_on?: string | null;
+          status?: string;
+        };
+        Relationships: [];
+      };
       calculation_runs: {
         Row: {
           id: string;
