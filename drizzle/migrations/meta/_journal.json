@@ -36,6 +36,20 @@
       "when": 1797840000000,
       "tag": "0004_lab_samples",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797849000000,
+      "tag": "0005_run_reviews",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797855000000,
+      "tag": "0006_run_audit",
+      "breakpoints": true
     }
   ]
 }

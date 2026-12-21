@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowUpRight, FileSpreadsheet, Printer, Copy } from "lucide-
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CalculatorCard } from "@/components/calculator/CalculatorCard";
+import { RunAudit } from "@/components/calculator/RunAudit";
 import { SaveRun } from "@/components/calculator/SaveRun";
 import { useAuthSession } from "@/hooks/use-auth-session";
 import { supabase } from "@/integrations/supabase/client";
@@ -287,6 +288,7 @@ function Detail({ user, id }: { user: string; id: string }) {
             />
           </section>
         )}
+        <RunAudit id={id} user={user} />
         <Fields title="Original record" rows={report.audit} />
         {report.formula && (
           <p className="rounded-lg bg-muted p-4 font-mono text-sm">{report.formula}</p>

@@ -38,6 +38,8 @@ export type Database = {
       };
       calculation_runs: {
         Row: {
+          previous_run?: string | null;
+          revision_reason?: string | null;
           id: string;
           created_at: string;
           user_id: string;
@@ -53,6 +55,8 @@ export type Database = {
           verdicts: Json;
         };
         Insert: {
+          previous_run?: string | null;
+          revision_reason?: string | null;
           id: string;
           user_id: string;
           analyst_name: string;
@@ -218,6 +222,11 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      run_timeline: { Args: { selected_id: string }; Returns: Json };
+      review_action: {
+        Args: { op: string; target?: string; person?: string; note?: string };
+        Returns: Json;
+      };
       verify_analysis_history: {
         Args: { p_analysis_id: string };
         Returns: {

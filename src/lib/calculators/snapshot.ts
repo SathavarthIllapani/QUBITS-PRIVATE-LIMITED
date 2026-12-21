@@ -10,6 +10,18 @@ const identifier = z
 export const runRequest = z
   .object({
     id: z.string().uuid(),
+    revision: z
+      .object({
+        parent: z.string().uuid(),
+        reason: z
+          .string()
+          .trim()
+          .min(1)
+          .max(1000)
+          .refine((s) => !s.includes("\0")),
+      })
+      .strict()
+      .optional(),
     sampleId: identifier,
     batchNumber: identifier.nullable(),
     calculatorId: z.string().max(80),
