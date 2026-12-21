@@ -1,3 +1,4 @@
+import { SaveRun } from "@/components/calculator/SaveRun";
 import { validateWorkflow } from "@/lib/workflow";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { FlaskConical, Scale, TrendingUp, Upload } from "lucide-react";
@@ -72,7 +73,8 @@ function ToolsPage() {
           Lab calculator
         </h1>
         <p className="mt-3 text-lg leading-relaxed text-muted-foreground">
-          Choose a calculator for live results, or upload a document to review and save a run.
+          Choose a calculator for live results, save a calculation with a sample ID, or upload a
+          document for review.
         </p>
       </header>
 
@@ -124,7 +126,11 @@ function ToolsPage() {
               {calculatorsByCategory(category)
                 .filter((c) => !method || method === c.id)
                 .map((def) => (
-                  <CalculatorCard key={def.id} def={def} />
+                  <CalculatorCard
+                    key={def.id}
+                    def={def}
+                    saveControls={(values) => <SaveRun method={def.id} values={values} />}
+                  />
                 ))}
             </div>
           </TabsContent>

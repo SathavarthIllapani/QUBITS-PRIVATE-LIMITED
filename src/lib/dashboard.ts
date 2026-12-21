@@ -13,8 +13,16 @@ export function findMethods(input: string) {
 export function recentActivity(
   analyses: { id: string; file_name: string; status: string; updated_at: string }[],
   reviews: { id: string; created_at: string; analysis_ids: string[] }[],
+  runs: { id: string; created_at: string; sample_id: string; method_title: string }[] = [],
 ) {
   return [
+    ...runs.map((r) => ({
+      id: "run-" + r.id,
+      title: r.sample_id + " · " + r.method_title,
+      kind: "Calculation saved",
+      date: r.created_at,
+      workflow: "calculation" as const,
+    })),
     ...analyses.map((a) => ({
       id: "file-" + a.id,
       title: a.file_name,
@@ -60,5 +68,16 @@ export async function getTrends(id: string) {
     .order("created_at", { ascending: false })
     .limit(5);
   if (rows.error || rows.count === null) throw new Error("Trend history unavailable");
+  return { total: rows.count, items: rows.data };
+}
+
+export async function getCalculations(id: string) {
+  const rows = await supabase
+    .from("calculation_runs")
+    .select("id,created_at,sample_id,method_title", { count: "exact" })
+    .eq("user_id", id)
+    .order("created_at", { ascending: false })
+    .limit(5);
+  if (rows.error || rows.count === null) throw new Error("Saved calculations unavailable");
   return { total: rows.count, items: rows.data };
 }

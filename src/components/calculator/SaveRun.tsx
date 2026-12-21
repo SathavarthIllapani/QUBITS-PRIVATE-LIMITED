@@ -1,0 +1,86 @@
+import { useState, useRef } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Save } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { snapshot } from "@/lib/calculators/snapshot";
+import { saveRun } from "@/lib/calculators/save.functions";
+
+export function SaveRun({ method, values }: { method: string; values: Record<string, string> }) {
+  const [sample, setSample] = useState("");
+  const [batch, setBatch] = useState("");
+  const client = useQueryClient();
+  const request = useRef({ key: "", id: "" });
+  const payload = {
+    calculatorId: method,
+    values,
+    sampleId: sample.trim(),
+    batchNumber: batch.trim() || null,
+  };
+  const key = JSON.stringify(payload);
+  const valid = !!snapshot(method, values);
+  const save = useMutation({
+    mutationFn: async () => {
+      if (request.current.key !== key) request.current = { key, id: crypto.randomUUID() };
+      await saveRun({ data: { ...payload, id: request.current.id } });
+      return key;
+    },
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: ["calculation-runs"] });
+    },
+  });
+  const saved = save.data === key;
+  return (
+    <div className="space-y-3 border-t pt-4">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="space-y-2">
+          <Label htmlFor={method + "-sample"}>Sample ID</Label>
+          <Input
+            id={method + "-sample"}
+            value={sample}
+            maxLength={100}
+            required
+            disabled={save.isPending}
+            placeholder="e.g. QC-001"
+            onChange={(e) => setSample(e.target.value)}
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor={method + "-batch"}>Batch number (optional)</Label>
+          <Input
+            id={method + "-batch"}
+            value={batch}
+            maxLength={100}
+            disabled={save.isPending}
+            onChange={(e) => setBatch(e.target.value)}
+          />
+        </div>
+      </div>
+      <Button
+        type="button"
+        className="w-full"
+        disabled={!valid || !payload.sampleId || save.isPending || saved}
+        onClick={() => save.mutate()}
+      >
+        <Save />
+        {save.isPending ? "Saving…" : saved ? "Saved" : "Save calculation"}
+      </Button>
+      {save.isError && request.current.key === key ? (
+        <p role="alert" className="text-sm text-destructive">
+          Save couldn’t be confirmed. Check your connection and retry.
+        </p>
+      ) : (
+        <p role="status" className="text-xs text-muted-foreground">
+          {saved
+            ? "Calculation saved. View recent activity on your dashboard."
+            : !valid
+              ? "Complete the calculator with valid inputs to save."
+              : !payload.sampleId
+                ? "Enter a sample ID to save."
+                : "Review the values before saving a new record."}
+        </p>
+      )}
+    </div>
+  );
+}

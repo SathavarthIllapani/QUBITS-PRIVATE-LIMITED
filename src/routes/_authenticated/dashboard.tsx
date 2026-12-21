@@ -6,6 +6,7 @@ import {
   ChartNoAxesCombined,
   FileCheck2,
   Files,
+  Calculator,
   FlaskConical,
   Search,
   Upload,
@@ -16,7 +17,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CATEGORY_META } from "@/lib/calculators/registry";
-import { findMethods, recentActivity, getDocuments, getTrends } from "@/lib/dashboard";
+import {
+  getCalculations,
+  findMethods,
+  recentActivity,
+  getDocuments,
+  getTrends,
+} from "@/lib/dashboard";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
@@ -51,6 +58,11 @@ function Workspace({ id }: { id: string }) {
       return data.display_name.trim();
     },
   });
+  const runs = useQuery({
+    queryKey: ["calculation-runs", id],
+    queryFn: () => getCalculations(id),
+    retry: 1,
+  });
   const docs = useQuery({
     queryKey: ["analyses", "dashboard", id],
     queryFn: () => getDocuments(id),
@@ -67,6 +79,7 @@ function Workspace({ id }: { id: string }) {
       ["analyses", "analyses"],
       ["trend_reviews", "trend-reviews"],
       ["profiles", "profile"],
+      ["calculation_runs", "calculation-runs"],
     ] as const) {
       channel.on(
         "postgres_changes",
@@ -84,9 +97,13 @@ function Workspace({ id }: { id: string }) {
       void supabase.removeChannel(channel);
     };
   }, [id, client]);
-  const activity = recentActivity(docs.data?.items ?? [], trends.data?.items ?? []);
-  const failed = docs.isError || trends.isError;
-  const pending = docs.isPending || trends.isPending;
+  const activity = recentActivity(
+    docs.data?.items ?? [],
+    trends.data?.items ?? [],
+    runs.data?.items ?? [],
+  );
+  const failed = docs.isError || trends.isError || runs.isError;
+  const pending = docs.isPending || trends.isPending || runs.isPending;
   return (
     <div className="mx-auto max-w-6xl space-y-7 px-4 py-8 sm:px-6 sm:py-12">
       <header className="relative isolate overflow-hidden rounded-3xl bg-linear-to-br from-[#073560] via-[#075a92] to-[#087771] p-7 text-white sm:p-10">
@@ -119,9 +136,10 @@ function Workspace({ id }: { id: string }) {
           </Button>
         </div>
       </header>
-      <dl className="grid gap-3 sm:grid-cols-3">
+      <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {(
           [
+            ["Saved calculations", runs.data?.total, Calculator],
             ["Documents analysed", docs.data?.total, Files],
             ["Reviewed runs", docs.data?.reviewed, FileCheck2],
             ["Trend reviews", trends.data?.total, ChartNoAxesCombined],
@@ -201,6 +219,7 @@ function Workspace({ id }: { id: string }) {
                 onClick={() => {
                   void docs.refetch();
                   void trends.refetch();
+                  void runs.refetch();
                 }}
               >
                 Retry
@@ -233,7 +252,7 @@ function Workspace({ id }: { id: string }) {
               <Files className="mx-auto mb-3 size-7 text-primary" />
               <p className="font-medium">No saved activity yet</p>
               <p className="mt-2 text-sm text-muted-foreground">
-                Upload a document to start your history. Standalone calculator entries aren’t saved.
+                Save a calculation or upload a document to start your history.
               </p>
             </div>
           ) : null}
