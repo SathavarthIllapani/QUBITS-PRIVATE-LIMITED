@@ -26,6 +26,7 @@ import {
   getTrends,
 } from "@/lib/dashboard";
 
+const Reviews = lazy(() => import("@/components/dashboard/Reviews"));
 const Samples = lazy(() => import("@/components/dashboard/Samples"));
 const Analytics = lazy(() => import("@/components/dashboard/Analytics"));
 
@@ -48,6 +49,7 @@ function Dashboard() {
 
 function Workspace({ id }: { id: string }) {
   const client = useQueryClient();
+  const [showReviews, setShowReviews] = useState(false);
   const [showSamples, setShowSamples] = useState(false);
   const [showAnalytics, setShowAnalytics] = useState(false);
   const [search, setSearch] = useState("");
@@ -146,6 +148,7 @@ function Workspace({ id }: { id: string }) {
             aria-expanded={showAnalytics}
             onClick={() => {
               setShowSamples(false);
+              setShowReviews(false);
               setShowAnalytics(!showAnalytics);
             }}
           >
@@ -158,11 +161,25 @@ function Workspace({ id }: { id: string }) {
             aria-expanded={showSamples}
             onClick={() => {
               setShowAnalytics(false);
+              setShowReviews(false);
               setShowSamples(!showSamples);
             }}
           >
             <ClipboardList />
             {showSamples ? "Hide samples" : "Samples & batches"}
+          </Button>
+          <Button
+            variant="outline"
+            className="border-white/40 bg-transparent text-white hover:bg-white/15 hover:text-white"
+            aria-expanded={showReviews}
+            onClick={() => {
+              setShowAnalytics(false);
+              setShowSamples(false);
+              setShowReviews(!showReviews);
+            }}
+          >
+            <FileCheck2 />
+            {showReviews ? "Hide reviews" : "Approvals"}
           </Button>
         </div>
       </header>
@@ -187,6 +204,11 @@ function Workspace({ id }: { id: string }) {
           </div>
         ))}
       </dl>
+      {showReviews && (
+        <Suspense fallback={<p>Loading reviews…</p>}>
+          <Reviews user={id} />
+        </Suspense>
+      )}
       {showSamples && (
         <Suspense fallback={<p role="status">Loading samples…</p>}>
           <Samples user={id} />

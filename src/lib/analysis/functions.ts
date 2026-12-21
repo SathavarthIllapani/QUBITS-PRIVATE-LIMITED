@@ -10,6 +10,7 @@ import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { createResponsesProvider, getAiApiKey, toUserSafeAiError } from "@/lib/ai/gateway.server";
+import { snapshot } from "@/lib/calculators/snapshot";
 import { CALCULATORS } from "@/lib/calculators/registry";
 import { extractDocument } from "@/lib/analysis/parse.server";
 import { heuristicExtract } from "@/lib/analysis/heuristic.server";
@@ -35,11 +36,8 @@ const analyzeInput = z.object({
 const saveInput = z.object({
   id: z.string().uuid(),
   calculatorId: z.string().min(1),
-  values: z.record(z.string(), z.string()),
-  outputs: z.record(z.string(), z.union([z.number(), z.string(), z.null()])),
-  verdicts: z.array(
-    z.object({ status: z.enum(["pass", "fail", "warn", "info"]), message: z.string() }),
-  ),
+  values: z.record(z.string().max(64), z.string().max(4096)),
+  confirmed: z.literal(true),
 });
 
 const deleteInput = z.object({ id: z.string().uuid() });
@@ -321,20 +319,22 @@ export const saveReviewedAnalysis = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((input: unknown) => saveInput.parse(input))
   .handler(async ({ data, context }): Promise<SaveResult> => {
-    if (!CALCULATORS.some((calc) => calc.id === data.calculatorId)) {
-      return { ok: false, error: "Unknown calculator — this run could not be saved." };
-    }
+    const calculated = snapshot(data.calculatorId, data.values);
+    if (!calculated) return { ok: false, error: "Check the calculator values before saving." };
     const { error } = await context.supabase
       .from("analyses")
       .update({
         calculator_id: data.calculatorId,
         values: data.values,
-        outputs: data.outputs,
-        verdicts: data.verdicts as never,
+        outputs: calculated.outputs,
+        verdicts: calculated.verdicts,
         status: "reviewed",
         updated_at: new Date().toISOString(),
       })
-      .eq("id", data.id);
+      .eq("id", data.id)
+      .eq("user_id", context.userId)
+      .select("id")
+      .single();
     if (error) {
       console.error("Failed to save reviewed analysis:", error);
       return { ok: false, error: "Could not save to your history." };

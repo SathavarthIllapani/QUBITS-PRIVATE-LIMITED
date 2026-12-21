@@ -61,7 +61,12 @@ import { CALCULATORS, type CalculatorDef } from "@/lib/calculators/registry";
 import { canExport, exportRunToExcel, reportProfile, printRunAsPdf } from "@/lib/analysis/export";
 import { RunHistoryDialog } from "@/components/analysis/RunHistoryDialog";
 
+import { DocumentCheck } from "./DocumentCheck";
+import { historySuggestion } from "@/lib/analysis/document-check";
+import { snapshot } from "@/lib/calculators/snapshot";
 interface ReviewSelection {
+  session: number;
+  source: Record<string, string>;
   analysisId: string;
   calculatorId: string;
   baseValues: Record<string, string>;
@@ -132,6 +137,8 @@ export function UploadAnalyzer() {
   const [stepMessage, setStepMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [analysis, setAnalysis] = useState<AnalysisDTO | null>(null);
+  const session = useRef(0);
+  const [checked, setChecked] = useState(false);
   const [review, setReview] = useState<ReviewSelection | null>(null);
   const [cardResult, setCardResult] = useState<CalculatorCardResult | null>(null);
   const [historyFor, setHistoryFor] = useState<AnalysisDTO | null>(null);
@@ -218,7 +225,13 @@ export function UploadAnalyzer() {
     const def = CALCULATORS.find((calc) => calc.id === calculatorId);
     if (!def) return;
     const provided = suggestion ? suggestion.values : (entry.values ?? {});
+    setChecked(false);
     setReview({
+      session: ++session.current,
+      source:
+        suggestion?.values ??
+        entry.suggestions.find((s) => s.calculatorId === def.id)?.values ??
+        {},
       analysisId: entry.id,
       calculatorId: def.id,
       baseValues: prepareValues(def, provided),
@@ -232,14 +245,13 @@ export function UploadAnalyzer() {
 
   const saveMutation = useMutation({
     mutationFn: async () => {
-      if (!review || !cardResult) throw new Error("Nothing to save yet.");
+      if (!checked || !review || !cardResult) throw new Error("Nothing to save yet.");
       return saveReviewedAnalysis({
         data: {
           id: review.analysisId,
           calculatorId: review.calculatorId,
           values: cardResult.values,
-          outputs: cardResult.outputs,
-          verdicts: cardResult.verdicts,
+          confirmed: true,
         },
       });
     },
@@ -273,7 +285,9 @@ export function UploadAnalyzer() {
   });
 
   const reviewDef = review ? CALCULATORS.find((calc) => calc.id === review.calculatorId) : null;
-  const hasOutputs = Boolean(cardResult && Object.keys(cardResult.outputs).length > 0);
+  const hasOutputs = Boolean(
+    review && cardResult && snapshot(review.calculatorId, cardResult.values),
+  );
 
   return (
     <div className="flex flex-col gap-8">
@@ -441,12 +455,15 @@ export function UploadAnalyzer() {
                 onValueChange={(value) => {
                   const def = CALCULATORS.find((calc) => calc.id === value);
                   if (def && analysis) {
-                    openReview(analysis, {
-                      calculatorId: def.id,
-                      confidence: 1,
-                      values: {},
-                      notes: "",
-                    });
+                    openReview(
+                      analysis,
+                      analysis.suggestions.find((s) => s.calculatorId === value) ?? {
+                        calculatorId: def.id,
+                        confidence: 1,
+                        values: {},
+                        notes: "",
+                      },
+                    );
                   }
                 }}
               >
@@ -461,21 +478,35 @@ export function UploadAnalyzer() {
                   ))}
                 </SelectContent>
               </Select>
-              <Button
-                onClick={() => saveMutation.mutate()}
-                disabled={!hasOutputs || saveMutation.isPending}
-              >
-                {saveMutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                Save to history
-              </Button>
             </div>
           </div>
           <CalculatorCard
-            key={`${review.analysisId}-${review.calculatorId}`}
+            key={review.session}
             def={reviewDef}
             initialValues={review.baseValues}
-            onChange={setCardResult}
+            onChange={(result) => {
+              setChecked(false);
+              setCardResult(result);
+            }}
           />
+          {cardResult && (
+            <DocumentCheck
+              def={reviewDef}
+              source={review.source}
+              values={cardResult.values}
+              filename={analysis?.fileName ?? "source document"}
+              ready={hasOutputs}
+              checked={checked}
+              onCheck={setChecked}
+            />
+          )}
+          <Button
+            onClick={() => saveMutation.mutate()}
+            disabled={!checked || !hasOutputs || saveMutation.isPending}
+          >
+            {saveMutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+            Save to history
+          </Button>
         </div>
       ) : null}
 
@@ -550,7 +581,7 @@ export function UploadAnalyzer() {
                             variant="ghost"
                             size="sm"
                             className="h-8 text-xs"
-                            onClick={() => openReview(entry, entry.suggestions[0] ?? null)}
+                            onClick={() => openReview(entry, historySuggestion(entry))}
                           >
                             Review
                           </Button>

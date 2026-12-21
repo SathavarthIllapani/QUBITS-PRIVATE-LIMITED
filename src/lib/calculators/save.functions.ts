@@ -18,6 +18,8 @@ export const saveRun = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error: failure } = await supabaseAdmin.from("calculation_runs").insert({
       ...record,
+      previous_run: data.revision?.parent ?? null,
+      revision_reason: data.revision?.reason ?? null,
       id: data.id,
       user_id: context.userId,
       analyst_name: profile.display_name.trim() || "Analyst",
@@ -29,13 +31,15 @@ export const saveRun = createServerFn({ method: "POST" })
         // A retry after a lost response may already have a committed row.
         const { data: prior } = await context.supabase
           .from("calculation_runs")
-          .select("sample_id,batch_number,calculator_id,inputs")
+          .select("sample_id,batch_number,calculator_id,inputs,previous_run,revision_reason")
           .eq("id", data.id)
           .eq("user_id", context.userId)
           .maybeSingle();
         const inputs = prior?.inputs;
         if (
           prior &&
+          prior.previous_run === (data.revision?.parent ?? null) &&
+          prior.revision_reason === (data.revision?.reason ?? null) &&
           prior.sample_id === data.sampleId &&
           prior.batch_number === data.batchNumber &&
           prior.calculator_id === data.calculatorId &&
