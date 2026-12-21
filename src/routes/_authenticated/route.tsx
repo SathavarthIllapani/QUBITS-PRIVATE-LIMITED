@@ -9,18 +9,21 @@ export const Route = createFileRoute("/_authenticated")({
   beforeLoad: async ({ location }) => {
     const { data } = await supabase.auth.getUser();
     if (!data.user) {
+      const path = location.pathname.replace(/\/+$/, "");
       throw redirect({
         to: "/auth",
         search:
-          location.pathname.replace(/\/+$/, "") === "/profile"
-            ? { next: "profile" }
-            : location.pathname.replace(/\/+$/, "") === "/dashboard"
-              ? {}
-              : {
-                  workflow: validateWorkflow(
-                    new URLSearchParams(location.searchStr).get("workflow"),
-                  ),
-                },
+          path === "/history"
+            ? { next: "history" }
+            : path === "/profile"
+              ? { next: "profile" }
+              : path === "/dashboard"
+                ? {}
+                : {
+                    workflow: validateWorkflow(
+                      new URLSearchParams(location.searchStr).get("workflow"),
+                    ),
+                  },
       });
     }
   },

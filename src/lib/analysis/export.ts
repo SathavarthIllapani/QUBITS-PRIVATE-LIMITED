@@ -119,6 +119,10 @@ export async function exportRunToExcel(
   const report = buildReport(entry, analyst);
   if (!report) return false;
 
+  return exportReportToExcel(report);
+}
+
+export async function exportReportToExcel(report: ReportModel) {
   // Loaded on demand so the large spreadsheet library is not in the main bundle.
   const mod = await import("xlsx");
   const XLSX = ((mod as unknown as { default?: typeof mod }).default ?? mod) as typeof mod;
@@ -210,7 +214,11 @@ export function buildReportHtml(report: ReportModel): string {
  */
 export function printRunAsPdf(entry: AnalysisDTO, analyst: ExportAnalyst): boolean {
   const report = buildReport(entry, analyst);
-  if (!report || typeof document === "undefined") return false;
+  return report ? printReport(report) : false;
+}
+
+export function printReport(report: ReportModel) {
+  if (typeof document === "undefined") return false;
 
   const frame = document.createElement("iframe");
   frame.setAttribute("aria-hidden", "true");

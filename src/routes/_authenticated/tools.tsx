@@ -76,6 +76,12 @@ function ToolsPage() {
           Choose a calculator for live results, save a calculation with a sample ID, or upload a
           document for review.
         </p>
+        <Link
+          to="/history"
+          className="mt-3 inline-block text-sm font-semibold text-primary hover:underline"
+        >
+          Calculation history →
+        </Link>
       </header>
 
       <Tabs

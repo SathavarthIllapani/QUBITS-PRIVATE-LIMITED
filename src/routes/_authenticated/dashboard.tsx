@@ -210,7 +210,12 @@ function Workspace({ id }: { id: string }) {
           )}
         </section>
         <section className="min-w-0 rounded-2xl border bg-card p-6">
-          <h2 className="font-display text-xl font-semibold">Recent activity</h2>
+          <div className="flex flex-wrap justify-between items-center gap-3">
+            <h2 className="font-display text-xl font-semibold">Recent activity</h2>
+            <Link to="/history" className="text-sm font-semibold text-primary hover:underline">
+              Calculation history →
+            </Link>
+          </div>
           {failed && (
             <p role="alert" className="mt-4 text-sm">
               Some activity couldn’t be refreshed.{" "}
@@ -234,7 +239,19 @@ function Workspace({ id }: { id: string }) {
             <ul className="mt-3 divide-y">
               {activity.map((item) => (
                 <li key={item.id} className="py-4">
-                  <p className="break-all text-sm font-medium">{item.title}</p>
+                  <p className="break-all text-sm font-medium">
+                    {item.workflow === "calculation" ? (
+                      <Link
+                        className="text-primary hover:underline"
+                        to="/history"
+                        search={{ run: item.id.slice(4) }}
+                      >
+                        {item.title}
+                      </Link>
+                    ) : (
+                      item.title
+                    )}
+                  </p>
                   <p className="mt-1 text-xs text-muted-foreground">
                     {item.kind} ·{" "}
                     <time dateTime={item.date}>
