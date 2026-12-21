@@ -69,6 +69,7 @@ export default function Reviews({ user }: { user: string }) {
         setMember("");
         setRole("analyst");
       }
+      void client.invalidateQueries({ queryKey: ["lab-inbox", user] });
       await client.invalidateQueries({ queryKey: key });
     },
   });

@@ -1,3 +1,4 @@
+import { NotificationBell } from "@/components/dashboard/Notifications";
 import { Link, Outlet, useMatches } from "@tanstack/react-router";
 import { useState } from "react";
 import {
@@ -169,9 +170,12 @@ export function LabShell() {
             Lab workspace <ChevronRight size={14} />
           </span>
           <span className="truncate text-sm font-semibold">{title}</span>
+          <div className="ml-auto shrink-0">
+            <NotificationBell user={user.id} />
+          </div>
           <Link
             to="/profile"
-            className="ml-auto flex min-w-0 shrink-0 items-center gap-3"
+            className="flex min-w-0 shrink-0 items-center gap-3"
             aria-label="My account"
           >
             <span className="hidden max-w-52 truncate text-sm text-muted-foreground md:block">

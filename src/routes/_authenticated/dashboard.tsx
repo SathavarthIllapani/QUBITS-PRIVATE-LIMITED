@@ -1,3 +1,4 @@
+import { PendingTasks } from "@/components/dashboard/Notifications";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect } from "react";
@@ -226,78 +227,81 @@ function Workspace({ id }: { id: string }) {
             </p>
           )}
         </section>
-        <section className="min-w-0 rounded-2xl border bg-card p-6">
-          <div className="flex flex-wrap justify-between items-center gap-3">
-            <h2 className="font-display text-xl font-semibold">Recent activity</h2>
-            <Link to="/history" className="text-sm font-semibold text-primary hover:underline">
-              Calculation history →
-            </Link>
-          </div>
-          {failed && (
-            <p role="alert" className="mt-4 text-sm">
-              Some activity couldn’t be refreshed.{" "}
-              <Button
-                variant="link"
-                onClick={() => {
-                  void docs.refetch();
-                  void trends.refetch();
-                  void runs.refetch();
-                }}
-              >
-                Retry
-              </Button>
-            </p>
-          )}
-          {pending ? (
-            <p role="status" className="mt-5">
-              Loading activity…
-            </p>
-          ) : activity.length ? (
-            <ul className="mt-3 divide-y">
-              {activity.map((item) => (
-                <li key={item.id} className="py-4">
-                  <p className="break-all text-sm font-medium">
-                    {item.workflow === "calculation" ? (
-                      <Link
-                        className="text-primary hover:underline"
-                        to="/history"
-                        search={{ run: item.id.slice(4) }}
-                      >
-                        {item.title}
-                      </Link>
-                    ) : (
-                      item.title
-                    )}
-                  </p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {item.kind} ·{" "}
-                    <time dateTime={item.date}>
-                      {new Date(item.date).toLocaleString(undefined, {
-                        dateStyle: "medium",
-                        timeStyle: "short",
-                      })}
-                    </time>
-                  </p>
-                </li>
-              ))}
-            </ul>
-          ) : !failed ? (
-            <div className="py-8 text-center">
-              <Files className="mx-auto mb-3 size-7 text-primary" />
-              <p className="font-medium">No saved activity yet</p>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Save a calculation or upload a document to start your history.
-              </p>
+        <div className="min-w-0 space-y-5">
+          <PendingTasks user={id} />
+          <section className="min-w-0 rounded-2xl border bg-card p-6">
+            <div className="flex flex-wrap justify-between items-center gap-3">
+              <h2 className="font-display text-xl font-semibold">Recent activity</h2>
+              <Link to="/history" className="text-sm font-semibold text-primary hover:underline">
+                Calculation history →
+              </Link>
             </div>
-          ) : null}
-          <Link
-            className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
-            to="/tools"
-            search={{ workflow: "upload" }}
-          >
-            Open document history <ArrowUpRight className="size-4" />
-          </Link>
-        </section>
+            {failed && (
+              <p role="alert" className="mt-4 text-sm">
+                Some activity couldn’t be refreshed.{" "}
+                <Button
+                  variant="link"
+                  onClick={() => {
+                    void docs.refetch();
+                    void trends.refetch();
+                    void runs.refetch();
+                  }}
+                >
+                  Retry
+                </Button>
+              </p>
+            )}
+            {pending ? (
+              <p role="status" className="mt-5">
+                Loading activity…
+              </p>
+            ) : activity.length ? (
+              <ul className="mt-3 divide-y">
+                {activity.map((item) => (
+                  <li key={item.id} className="py-4">
+                    <p className="break-all text-sm font-medium">
+                      {item.workflow === "calculation" ? (
+                        <Link
+                          className="text-primary hover:underline"
+                          to="/history"
+                          search={{ run: item.id.slice(4) }}
+                        >
+                          {item.title}
+                        </Link>
+                      ) : (
+                        item.title
+                      )}
+                    </p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {item.kind} ·{" "}
+                      <time dateTime={item.date}>
+                        {new Date(item.date).toLocaleString(undefined, {
+                          dateStyle: "medium",
+                          timeStyle: "short",
+                        })}
+                      </time>
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            ) : !failed ? (
+              <div className="py-8 text-center">
+                <Files className="mx-auto mb-3 size-7 text-primary" />
+                <p className="font-medium">No saved activity yet</p>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Save a calculation or upload a document to start your history.
+                </p>
+              </div>
+            ) : null}
+            <Link
+              className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
+              to="/tools"
+              search={{ workflow: "upload" }}
+            >
+              Open document history <ArrowUpRight className="size-4" />
+            </Link>
+          </section>
+        </div>
       </div>
     </div>
   );

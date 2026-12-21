@@ -209,6 +209,7 @@ function Editor({
         row,
         ...(old ?? []).filter((s) => s.id !== row.id),
       ]);
+      void client.invalidateQueries({ queryKey: ["lab-inbox", user] });
       await client.invalidateQueries({ queryKey: ["samples", user] });
       done(row);
     },
