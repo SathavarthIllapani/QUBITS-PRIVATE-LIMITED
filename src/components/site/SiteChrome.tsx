@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useAuthSession } from "@/hooks/use-auth-session";
-import { FlaskConical, CircleUserRound } from "lucide-react";
+import { FlaskConical, CircleUserRound, LayoutDashboard } from "lucide-react";
 
 import logoAsset from "@/assets/qubits-logo.png.asset.json";
 import { Button } from "@/components/ui/button";
@@ -32,7 +32,7 @@ export function SiteHeader() {
             </span>
           </span>
         </Link>
-        <nav aria-label="Homepage sections" className="hidden shrink-0 items-center gap-1 lg:flex">
+        <nav aria-label="Homepage sections" className="hidden shrink-0 items-center gap-1 xl:flex">
           {NAV_LINKS.map((link) => (
             <Link
               key={link.hash}
@@ -49,14 +49,28 @@ export function SiteHeader() {
           >
             Formulas
           </Link>
-          <Link
-            to="/demo"
-            className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-          >
-            Try demo
-          </Link>
+          {!user && (
+            <Link
+              to="/demo"
+              className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+            >
+              Try demo
+            </Link>
+          )}
         </nav>
         <div className="flex shrink-0 items-center gap-2">
+          {user && (
+            <Button variant="ghost" size="sm" asChild>
+              <Link
+                to="/dashboard"
+                aria-label="Dashboard"
+                activeProps={{ className: "bg-secondary text-primary" }}
+              >
+                <LayoutDashboard aria-hidden="true" />
+                <span className="hidden sm:inline">Dashboard</span>
+              </Link>
+            </Button>
+          )}
           {user && (
             <Button variant="ghost" size="sm" asChild>
               <Link

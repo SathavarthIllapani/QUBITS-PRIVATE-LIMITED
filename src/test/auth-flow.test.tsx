@@ -44,7 +44,15 @@ function openAuth(url: string) {
     component: () => <p>Calculator</p>,
   });
   const router = createRouter({
-    routeTree: root.addChildren([page, tools]),
+    routeTree: root.addChildren([
+      page,
+      tools,
+      createRoute({
+        getParentRoute: () => root,
+        path: "dashboard",
+        component: () => <p>Dashboard</p>,
+      }),
+    ]),
     history: createMemoryHistory({ initialEntries: [url] }),
   });
   vi.spyOn(Route, "id", "get").mockReturnValue(page.id);
@@ -97,4 +105,10 @@ it("shows a sign-in error without leaving the selected workflow", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
   expect(await screen.findByRole("status")).toHaveTextContent("Email or password is incorrect.");
   expect(router.state.location.href).toBe("/auth?workflow=trend");
+});
+
+it("opens the dashboard after a general sign-in", async () => {
+  auth.signedIn = true;
+  const router = openAuth("/auth");
+  await waitFor(() => expect(router.state.location.href).toBe("/dashboard"));
 });

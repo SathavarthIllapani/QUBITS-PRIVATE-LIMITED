@@ -14,9 +14,13 @@ export const Route = createFileRoute("/_authenticated")({
         search:
           location.pathname.replace(/\/+$/, "") === "/profile"
             ? { next: "profile" }
-            : {
-                workflow: validateWorkflow(new URLSearchParams(location.searchStr).get("workflow")),
-              },
+            : location.pathname.replace(/\/+$/, "") === "/dashboard"
+              ? {}
+              : {
+                  workflow: validateWorkflow(
+                    new URLSearchParams(location.searchStr).get("workflow"),
+                  ),
+                },
       });
     }
   },

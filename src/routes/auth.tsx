@@ -65,7 +65,7 @@ function AuthPage() {
     void navigate({
       to: "/auth",
       search: {
-        ...(destination ? { next: destination } : { workflow }),
+        ...(destination ? { next: destination } : requested ? { workflow } : {}),
         ...(next === "signin" ? {} : { mode: next }),
       },
       replace: true,
@@ -79,9 +79,13 @@ function AuthPage() {
         void navigate({ to: "/profile", replace: true });
         return;
       }
+      if (!requested) {
+        void navigate({ to: "/dashboard", replace: true });
+        return;
+      }
       void navigate({ to: "/tools", search: { workflow }, replace: true });
     }
-  }, [loading, user, navigate, workflow, destination]);
+  }, [loading, user, navigate, workflow, requested, destination]);
 
   function friendlyError(error: unknown): string {
     const message = error instanceof Error ? error.message : String(error ?? "");
