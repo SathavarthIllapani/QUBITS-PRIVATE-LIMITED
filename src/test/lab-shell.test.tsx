@@ -19,7 +19,7 @@ vi.mock("@/hooks/use-auth-session", () => ({
   useAuthSession: () => ({ loading: false, user: { id: "test", email: "demo@example.com" } }),
 }));
 afterEach(cleanup);
-it.each(["reports", "samples", "analytics", "approvals"])(
+it.each(["team", "reports", "samples", "analytics", "approvals"])(
   "protects /%s and supports return after login",
   (page) => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
@@ -50,6 +50,7 @@ async function mount() {
     "samples",
     "analytics",
     "reports",
+    "team",
     "approvals",
     "history",
     "profile",
