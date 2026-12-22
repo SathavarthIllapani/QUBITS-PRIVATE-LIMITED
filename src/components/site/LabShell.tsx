@@ -10,6 +10,7 @@ import {
   CircleUserRound,
   ClipboardList,
   FileCheck2,
+  FileText,
   Files,
   FlaskConical,
   History,
@@ -44,6 +45,7 @@ const groups = [
     items: [
       ["/approvals", "Approvals", FileCheck2],
       ["/analytics", "Analytics", ChartColumn],
+      ["/reports", "Reports", FileText],
       ["trend", "Trend review", TrendingUp],
     ],
   },

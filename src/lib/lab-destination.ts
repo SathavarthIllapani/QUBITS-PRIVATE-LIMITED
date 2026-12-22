@@ -1,5 +1,12 @@
 import { validateWorkflow } from "./workflow";
-const destinations = ["samples", "analytics", "approvals", "profile", "history"] as const;
+const destinations = [
+  "reports",
+  "samples",
+  "analytics",
+  "approvals",
+  "profile",
+  "history",
+] as const;
 export function labDestination(value: unknown) {
   return destinations.find((page) => page === value);
 }
