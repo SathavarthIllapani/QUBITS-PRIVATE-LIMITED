@@ -1,6 +1,7 @@
 import { validateWorkflow } from "./workflow";
 const destinations = [
   "reports",
+  "team",
   "samples",
   "analytics",
   "approvals",

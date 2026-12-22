@@ -222,6 +222,10 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      lab_team: {
+        Args: { op: string; target?: string; address?: string; level?: string; expected?: string };
+        Returns: Json;
+      };
       review_labels: { Args: Record<PropertyKey, never>; Returns: Json };
       lab_inbox: { Args: Record<PropertyKey, never>; Returns: Json };
       read_lab_notices: { Args: { notice_keys: string[] }; Returns: undefined };

@@ -17,6 +17,7 @@ import {
   LayoutDashboard,
   Menu,
   TrendingUp,
+  Users,
 } from "lucide-react";
 import {
   Sheet,
@@ -44,6 +45,7 @@ const groups = [
     label: "Review",
     items: [
       ["/approvals", "Approvals", FileCheck2],
+      ["/team", "Team management", Users],
       ["/analytics", "Analytics", ChartColumn],
       ["/reports", "Reports", FileText],
       ["trend", "Trend review", TrendingUp],
