@@ -20,7 +20,7 @@ export const Route = createFileRoute("/auth")({
   ): {
     mode?: Mode;
     workflow?: string;
-    next?: "profile" | "history" | "samples" | "analytics" | "approvals";
+    next?: "reports" | "profile" | "history" | "samples" | "analytics" | "approvals";
   } => {
     const mode = search["mode"];
     const next = labDestination(search["next"]);
