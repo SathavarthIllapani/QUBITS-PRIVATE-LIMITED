@@ -20,9 +20,14 @@ import {
 } from "@/lib/analysis/export";
 
 export const Route = createFileRoute("/_authenticated/history")({
-  validateSearch: (search: Record<string, unknown>): { run?: string } => {
+  validateSearch: (search: Record<string, unknown>): { run?: string; revise?: boolean } => {
     const parsed = z.string().uuid().safeParse(search["run"]);
-    return parsed.success ? { run: parsed.data } : {};
+    return parsed.success
+      ? {
+          run: parsed.data,
+          ...(search["revise"] === true || search["revise"] === "true" ? { revise: true } : {}),
+        }
+      : {};
   },
   head: () => ({
     meta: [
@@ -213,6 +218,7 @@ function History({ user, run }: { user: string; run: string | undefined }) {
   );
 }
 function Detail({ user, id }: { user: string; id: string }) {
+  const { revise } = Route.useSearch();
   const query = useQuery({
     queryKey: ["calculation-runs", user, "detail", id],
     queryFn: () => readRun(user, id),
@@ -288,7 +294,7 @@ function Detail({ user, id }: { user: string; id: string }) {
             />
           </section>
         )}
-        <RunAudit id={id} user={user} />
+        <RunAudit key={String(revise)} revise={!!revise} id={id} user={user} />
         <Fields title="Original record" rows={report.audit} />
         {report.formula && (
           <p className="rounded-lg bg-muted p-4 font-mono text-sm">{report.formula}</p>

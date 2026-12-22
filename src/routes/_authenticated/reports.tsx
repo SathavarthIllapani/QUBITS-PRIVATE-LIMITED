@@ -1,3 +1,10 @@
+import {
+  useLabels,
+  version,
+  badge,
+  reviewerName,
+  weightWarning,
+} from "@/lib/calculators/review-labels";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -18,6 +25,7 @@ function Page() {
   return user ? <Centre key={user.id} user={user.id} /> : null;
 }
 function Centre({ user }: { user: string }) {
+  const labels = useLabels(user);
   const [draft, setDraft] = useState(blank),
     [scope, setScope] = useState(blank);
   const [busy, setBusy] = useState(false),
@@ -143,16 +151,27 @@ function Centre({ user }: { user: string }) {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="text-sm font-medium text-primary">
-                    R{i + 1} · {row.sample_id} · {row.batch_number ?? "No batch"}
+                    R{i + 1} · {version(row.id, labels.data)} · {row.sample_id} ·{" "}
+                    {row.batch_number ?? "No batch"}
                   </p>
                   <h3 className="mt-1 text-lg font-semibold">{report.title}</h3>
                 </div>
-                <span className="rounded-full bg-muted px-3 py-1 text-sm capitalize">{state}</span>
+                <span className={badge(state)}>{state}</span>
               </div>
               <p className="text-sm text-muted-foreground">
                 {new Date(row.created_at).toLocaleString()} · Analyst {row.analyst_name} · Reviewer
-                account {reviewer}
+                {reviewer === "Unassigned" ? reviewer : reviewerName(reviewer, labels.data)}
               </p>
+              {weightWarning(row.calculator_id, row.outputs) && (
+                <p className="rounded-lg bg-amber-50 p-3 text-amber-900">
+                  {weightWarning(row.calculator_id, row.outputs)}
+                </p>
+              )}
+              {state === "rejected" && (
+                <p className="text-sm text-rose-800">
+                  Rejection reason · {row.run_audit.find((a) => a.kind === "rejected")?.detail}
+                </p>
+              )}
               <dl className="grid gap-3 sm:grid-cols-2">
                 {report.outputs.map(([name, value], j) => (
                   <div key={j} className="rounded-xl bg-muted p-3">

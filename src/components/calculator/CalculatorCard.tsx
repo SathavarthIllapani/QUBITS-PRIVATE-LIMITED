@@ -1,3 +1,4 @@
+import { weightWarning } from "@/lib/calculators/review-labels";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { RotateCcw } from "lucide-react";
 
@@ -196,6 +197,11 @@ export function CalculatorCard({
               );
             })}
           </div>
+          {weightWarning(def.id, result.outputs) && (
+            <p role="status" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+              {weightWarning(def.id, result.outputs)}
+            </p>
+          )}
           {result.verdicts.length > 0 ? (
             <ul className="mt-4 flex flex-col gap-2">
               {result.verdicts.map((verdict, index) => (

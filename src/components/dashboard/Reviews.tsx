@@ -1,3 +1,11 @@
+import {
+  useLabels,
+  version,
+  reviewerName,
+  badge,
+  weightWarning,
+  type Labels,
+} from "@/lib/calculators/review-labels";
 import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -28,12 +36,15 @@ async function request(action: Action) {
   if (error || !data) throw new Error("Review unavailable");
   return data;
 }
-export default function Reviews({ user }: { user: string }) {
+export default function Reviews({ user, focus }: { user: string; focus?: string | undefined }) {
   const client = useQueryClient();
   const [page, setPage] = useState(0);
   const [person, setPerson] = useState("");
   const [member, setMember] = useState("");
   const [role, setRole] = useState("analyst");
+  const labels = useLabels(user);
+  const [search, find] = useState("");
+  const [status, filter] = useState("");
   const key = ["reviews", user];
   const queue = useQuery({
     queryKey: key,
@@ -45,7 +56,7 @@ export default function Reviews({ user }: { user: string }) {
   const eligible = q?.role === "admin" || q?.role === "reviewer" || q?.role === "analyst";
   const runs = useQuery({
     queryKey: ["review-drafts", user, page],
-    queryFn: () => listRuns(user, emptyFilters, page),
+    queryFn: () => listRuns(user, emptyFilters, page, true),
     enabled: eligible,
   });
   useEffect(() => {
@@ -53,6 +64,7 @@ export default function Reviews({ user }: { user: string }) {
       supabase
         .channel("reviews-" + table + user)
         .on("postgres_changes", { event: "*", schema: "public", table }, () => {
+          void client.invalidateQueries({ queryKey: ["review-labels", user] });
           void client.invalidateQueries({ queryKey: ["reviews", user] });
           void client.invalidateQueries({ queryKey: ["review-drafts", user] });
         })
@@ -70,6 +82,11 @@ export default function Reviews({ user }: { user: string }) {
         setRole("analyst");
       }
       void client.invalidateQueries({ queryKey: ["lab-inbox", user] });
+      if (action.op === "submit") {
+        setPage(0);
+        void client.invalidateQueries({ queryKey: ["review-drafts", user] });
+      }
+      void client.invalidateQueries({ queryKey: ["review-labels", user] });
       await client.invalidateQueries({ queryKey: key });
     },
   });
@@ -84,8 +101,26 @@ export default function Reviews({ user }: { user: string }) {
     (m) => m.user_id !== user && (m.role === "admin" || m.role === "reviewer"),
   );
   const submitted = new Set(q.items.map((i) => i.run.id));
-  const pending = q.items.filter((i) => i.reviewer_id === user && !i.decided_at);
-  const others = q.items.filter((i) => !pending.includes(i));
+  const drafts = runs.data?.items.filter((r) => !submitted.has(r.id)) ?? [];
+  const matches = q.items.filter(
+    (i) =>
+      (!status || i.state === status) &&
+      [
+        i.run.sample_id,
+        i.run.batch_number,
+        i.run.method_title,
+        i.run.id,
+        i.run.analyst_name,
+        i.reviewer_id,
+        reviewerName(i.reviewer_id, labels.data),
+        version(i.run.id, labels.data),
+      ]
+        .join(" ")
+        .toLowerCase()
+        .includes(search.trim().toLowerCase()),
+  );
+  const pending = matches.filter((i) => i.reviewer_id === user && !i.decided_at);
+  const others = matches.filter((i) => !pending.includes(i));
   const busy = mutation.isPending;
   return (
     <section className="space-y-5 rounded-2xl border bg-card p-6 shadow-sm">
@@ -171,7 +206,7 @@ export default function Reviews({ user }: { user: string }) {
                 <option value="">Choose reviewer</option>
                 {reviewers.map((m) => (
                   <option key={m.user_id} value={m.user_id}>
-                    {m.role} · {m.user_id}
+                    {m.role} · {reviewerName(m.user_id, labels.data)}
                   </option>
                 ))}
               </select>
@@ -181,31 +216,31 @@ export default function Reviews({ user }: { user: string }) {
                 <p>Loading calculations…</p>
               ) : (
                 <>
-                  {runs.data.items.length === 0 && <p>No saved calculations yet.</p>}
-                  {runs.data.items.map((r) => (
+                  {drafts.length === 0 && (
+                    <p>{page ? "No drafts on this page." : "No unsubmitted calculations."}</p>
+                  )}
+                  {drafts.map((r) => (
                     <div
                       key={r.id}
                       className="flex flex-wrap items-center justify-between gap-3 border-b pb-3"
                     >
                       <div>
+                        <span className={badge("")}>{version(r.id, labels.data)}</span>{" "}
                         {r.sample_id} · {r.batch_number} · {r.method_title}
                         <div className="text-xs text-muted-foreground">
                           {new Date(r.created_at).toLocaleString()} · {r.id}
                         </div>
                       </div>
-                      {submitted.has(r.id) ? (
-                        <span>Already submitted</span>
-                      ) : (
-                        <Button
-                          disabled={busy || !reviewers.some((m) => m.user_id === person)}
-                          onClick={() => mutation.mutate({ op: "submit", target: r.id, person })}
-                        >
-                          Submit for review
-                        </Button>
-                      )}
+
+                      <Button
+                        disabled={busy || !reviewers.some((m) => m.user_id === person)}
+                        onClick={() => mutation.mutate({ op: "submit", target: r.id, person })}
+                      >
+                        Submit for review
+                      </Button>
                     </div>
                   ))}
-                  {runs.data.count > pageSize && (
+                  {(page > 0 || runs.data.count > pageSize) && (
                     <div className="flex gap-2">
                       <Button disabled={!page} onClick={() => setPage(page - 1)}>
                         Previous
@@ -224,6 +259,45 @@ export default function Reviews({ user }: { user: string }) {
           )}
         </>
       )}
+      <div className="space-y-3 border-t pt-5">
+        <h3 className="font-semibold">Review queue</h3>
+        {labels.isError && (
+          <p className="text-sm text-amber-800">Version labels unavailable. Showing report IDs.</p>
+        )}
+        <div className="flex flex-wrap gap-2">
+          <Input
+            className="min-w-48 flex-1"
+            aria-label="Search reviews"
+            placeholder="Sample, batch, method, reviewer or report ID"
+            value={search}
+            onChange={(e) => find(e.target.value)}
+          />
+          <select
+            className={field}
+            aria-label="Review status"
+            value={status}
+            onChange={(e) => filter(e.target.value)}
+          >
+            <option value="">All statuses</option>
+            {["submitted", "under review", "approved", "rejected"].map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </select>
+          <Button
+            variant="outline"
+            onClick={() => {
+              find("");
+              filter("");
+            }}
+          >
+            Clear filters
+          </Button>
+        </div>
+        {!matches.length && (search || status) && <p>No matching reviews.</p>}
+        {focus && !q.items.some((i) => i.run.id === focus) && <p>This review is unavailable.</p>}
+      </div>
       {(
         [
           ["Awaiting my review", pending],
@@ -237,7 +311,15 @@ export default function Reviews({ user }: { user: string }) {
               {String(title)} ({items.length})
             </h3>
             {items.map((item) => (
-              <Review key={item.run.id} item={item} user={user} busy={busy} act={mutation.mutate} />
+              <Review
+                labels={labels.data}
+                focused={focus === item.run.id}
+                key={item.run.id}
+                item={item}
+                user={user}
+                busy={busy}
+                act={mutation.mutate}
+              />
             ))}
           </div>
         );
@@ -246,11 +328,15 @@ export default function Reviews({ user }: { user: string }) {
   );
 }
 function Review({
+  labels,
+  focused,
   item,
   user,
   busy,
   act,
 }: {
+  labels: Labels | undefined;
+  focused: boolean;
   item: Item;
   user: string;
   busy: boolean;
@@ -258,22 +344,47 @@ function Review({
 }) {
   const [note, setNote] = useState("");
   const { run } = item;
+  useEffect(() => {
+    if (focused) document.getElementById("review-" + run.id)?.scrollIntoView?.({ block: "center" });
+  }, [focused, run.id]);
+  const warning = weightWarning(run.calculator_id, run.outputs);
   const report = describeRun(run)?.report;
   const assigned = item.reviewer_id === user && run.user_id !== user;
   return (
-    <details className="rounded-xl border p-4 break-words">
+    <details
+      id={"review-" + run.id}
+      open={focused || undefined}
+      className="rounded-xl border p-4 break-words"
+    >
       <summary className="cursor-pointer font-medium">
-        {run.sample_id} · {run.method_title} ·{" "}
-        <span className="capitalize text-primary">{item.state}</span>
+        <span className={badge("")}>{version(run.id, labels)}</span> {run.sample_id} ·{" "}
+        {run.batch_number} · {run.method_title} ·{" "}
+        <span className={badge(item.state)}>{item.state}</span>
+        {item.state === "rejected" && item.comment && (
+          <span className="mt-2 block whitespace-pre-wrap text-sm text-rose-800">
+            Rejection reason · {item.comment}
+          </span>
+        )}
       </summary>
       <div className="mt-4 space-y-3 text-sm">
-        <p>Reviewer · {item.reviewer_id}</p>
+        <p>Reviewer · {reviewerName(item.reviewer_id, labels)}</p>
+        {warning && <p className="rounded-lg bg-amber-50 p-3 text-amber-900">{warning}</p>}
+        {item.state === "rejected" && run.user_id === user && (
+          <a
+            className="inline-block font-semibold text-primary"
+            href={"/history?run=" + encodeURIComponent(run.id) + "&revise=true"}
+          >
+            {labels?.superseded.includes(run.id) ? "View revision history" : "Create revision"}
+          </a>
+        )}
         <p>
           Submitted {new Date(item.submitted_at).toLocaleString()}{" "}
           {item.started_at && " · Started " + new Date(item.started_at).toLocaleString()}{" "}
           {item.decided_at && " · Decided " + new Date(item.decided_at).toLocaleString()}
         </p>
-        {item.comment && <p className="whitespace-pre-wrap">Reviewer comment · {item.comment}</p>}
+        {item.state !== "rejected" && item.comment && (
+          <p className="whitespace-pre-wrap">Reviewer comment · {item.comment}</p>
+        )}
         {!report ? (
           <p role="alert">Report unreadable. Review blocked.</p>
         ) : (

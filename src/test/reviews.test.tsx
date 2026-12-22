@@ -27,7 +27,7 @@ afterEach(() => {
   cleanup();
   rpc.mockReset();
 });
-async function mount(role = "reviewer", state = "", reviewer = "me") {
+async function mount(role = "reviewer", state = "", reviewer = "me", focus = "") {
   const data = {
     role,
     members: [
@@ -46,17 +46,24 @@ async function mount(role = "reviewer", state = "", reviewer = "me") {
             state,
             reviewer_id: reviewer,
             submitted_at: "2026-12-21",
-            decided_at: state === "approved" ? "2026-12-22" : null,
+            comment: state === "rejected" ? "Verify input" : null,
+            decided_at: state === "rejected" || state === "approved" ? "2026-12-22" : null,
           },
         ]
       : [],
   };
-  rpc.mockResolvedValue({ data, error: null });
+  rpc.mockImplementation(async (name: string) => ({
+    data:
+      name === "review_labels"
+        ? { names: { other: "Demo Reviewer" }, versions: { run: 2 }, superseded: [] }
+        : data,
+    error: null,
+  }));
   render(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
     >
-      <Reviews user="me" />
+      <Reviews focus={focus} user="me" />
     </QueryClientProvider>,
   );
   await screen.findByText("Calculation approvals");
@@ -125,4 +132,24 @@ it("prevents editing own role", async () => {
   await mount("admin");
   fireEvent.change(screen.getByLabelText("Member account ID"), { target: { value: "me" } });
   expect(screen.getByText("Save role")).toBeDisabled();
+});
+it("opens a focused rejection and offers the author a revision", async () => {
+  await mount("admin", "rejected", "other", "run");
+  expect(await screen.findByText(/Rejection reason.*Verify input/)).toBeVisible();
+  expect(screen.getByText("Create revision")).toHaveAttribute(
+    "href",
+    "/history?run=run&revise=true",
+  );
+  expect(screen.queryByText("Submit for review")).toBeNull();
+  expect(await screen.findByText("V2")).toBeVisible();
+  fireEvent.change(screen.getByLabelText("Search reviews"), { target: { value: "Demo Reviewer" } });
+  expect(screen.getByText("V2")).toBeVisible();
+  fireEvent.change(screen.getByLabelText("Review status"), { target: { value: "approved" } });
+  expect(screen.getByText("No matching reviews.")).toBeVisible();
+  fireEvent.click(screen.getByText("Clear filters"));
+  expect(screen.getByText("V2")).toBeVisible();
+});
+it("keeps revision creation with the owner", async () => {
+  await mount("reviewer", "rejected");
+  expect(screen.queryByText("Create revision")).toBeNull();
 });

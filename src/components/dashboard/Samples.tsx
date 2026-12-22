@@ -15,15 +15,17 @@ import {
   type Sample,
 } from "@/lib/samples";
 const select = "block h-10 rounded-lg border bg-background px-3 text-sm";
-export default function Samples({ user }: { user: string }) {
+export default function Samples({ user, focus }: { user: string; focus?: string | undefined }) {
   const query = useSamples(user);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
-  const [active, open] = useState("");
+  const [active, open] = useState(focus ?? "");
   const [editing, edit] = useState<Sample | null | undefined>();
   const [notice, say] = useState("");
   const [limit, show] = useState(12);
-  const rows = filterSamples(query.data ?? [], search, status);
+  const rows = filterSamples(query.data ?? [], search, status)
+    .slice()
+    .sort((a, b) => Number(b.id === focus) - Number(a.id === focus));
   function start(entry: Sample | null) {
     edit(entry);
     say("");
@@ -123,7 +125,10 @@ export default function Samples({ user }: { user: string }) {
               </p>
               <div className="divide-y">
                 {rows.slice(0, limit).map((s) => (
-                  <article key={s.id} className="space-y-4 py-4">
+                  <article
+                    key={s.id}
+                    className={"space-y-4 py-4 " + (s.id === focus ? "bg-blue-50 px-3" : "")}
+                  >
                     <div className="grid items-center gap-4 text-sm sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_auto_auto]">
                       <div className="break-words">
                         <h3 className="font-semibold text-primary">
