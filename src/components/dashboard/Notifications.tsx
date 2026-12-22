@@ -44,11 +44,15 @@ function Entry({ item, onOpen }: { item: Notice; onOpen?: () => void }) {
   return (
     <Link
       to={target}
+      search={{ focus: item.id }}
       onClick={onOpen}
       className="block min-w-0 flex-1 break-words text-sm hover:underline"
     >
       <span className="block font-semibold text-primary">{titles[item.kind]}</span>
       {item.label}
+      {!item.expiry && (
+        <small className="block text-muted-foreground">Report {item.id.slice(0, 8)}</small>
+      )}
       {item.expiry && <time className="block text-xs text-muted-foreground">{item.expiry}</time>}
     </Link>
   );

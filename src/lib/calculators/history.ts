@@ -17,11 +17,17 @@ export function dayBoundary(day: string, next = false) {
 export function containsText(text: string) {
   return "%" + text.trim().replace(/[\\%_]/g, "\\$&") + "%";
 }
-export async function listRuns(user: string, filters: Filters, page: number) {
+export async function listRuns(user: string, filters: Filters, page: number, drafts = false) {
   let q = supabase
     .from("calculation_runs")
-    .select("id,sample_id,batch_number,method_title,created_at", { count: "exact" })
+    .select<string, Pick<Run, "id" | "sample_id" | "batch_number" | "method_title" | "created_at">>(
+      drafts
+        ? "id,sample_id,batch_number,method_title,created_at,run_reviews()"
+        : "id,sample_id,batch_number,method_title,created_at",
+      { count: "exact" },
+    )
     .eq("user_id", user);
+  if (drafts) q = q.is("run_reviews", null);
   if (filters.sample.trim()) q = q.ilike("sample_id", containsText(filters.sample));
   if (filters.batch.trim()) q = q.ilike("batch_number", containsText(filters.batch));
   if (filters.method) q = q.eq("calculator_id", filters.method);

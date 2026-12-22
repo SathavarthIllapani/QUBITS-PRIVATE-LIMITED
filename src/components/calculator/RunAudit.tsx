@@ -8,9 +8,9 @@ import { SaveRun } from "./SaveRun";
 import { auditReport, changes, timeline } from "@/lib/calculators/audit";
 import { describeRun } from "@/lib/calculators/history";
 import { exportReportToExcel, printReport, reportProfile } from "@/lib/analysis/export";
-type Props = { user: string; id: string };
+type Props = { revise?: boolean; user: string; id: string };
 export function RunAudit(props: Props) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(!!props.revise);
   return (
     <section className="space-y-4 rounded-xl border bg-muted/30 p-4">
       <Button variant="outline" aria-expanded={open} onClick={() => setOpen(!open)}>
@@ -20,10 +20,10 @@ export function RunAudit(props: Props) {
     </section>
   );
 }
-function Panel({ user, id }: Props) {
+function Panel({ user, id, revise }: Props) {
   const client = useQueryClient(),
     navigate = useNavigate();
-  const [edit, setEdit] = useState(false),
+  const [edit, setEdit] = useState(!!revise),
     [reason, setReason] = useState(""),
     [error, setError] = useState("");
   const [base, setBase] = useState(0);

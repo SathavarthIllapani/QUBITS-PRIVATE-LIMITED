@@ -19,8 +19,18 @@ vi.mock("@/integrations/supabase/client", () => ({
   },
 }));
 vi.mock("@tanstack/react-router", () => ({
-  Link: ({ to, children }: { to: string; children: React.ReactNode }) => (
-    <a href={to}>{children}</a>
+  Link: ({
+    to,
+    children,
+    search,
+  }: {
+    search?: { focus?: string };
+    to: string;
+    children: React.ReactNode;
+  }) => (
+    <a data-focus={search?.focus} href={to}>
+      {children}
+    </a>
   ),
 }));
 const make = (kind: string, read = false) => ({
@@ -72,7 +82,15 @@ it("keeps read tasks visible and decisions in the bell", async () => {
     "href",
     "/approvals",
   );
+  expect(screen.getByText("Review requested").closest("a")).toHaveAttribute(
+    "data-focus",
+    "submitted",
+  );
   expect(screen.getByText("Sample expires soon").closest("a")).toHaveAttribute("href", "/samples");
+  expect(screen.getByText("Sample expires soon").closest("a")).toHaveAttribute(
+    "data-focus",
+    "soon",
+  );
   expect(screen.queryByText("Calculation approved")).toBeNull();
 });
 it("marks one without completing the assignment", async () => {
