@@ -71,6 +71,20 @@
       "when": 1798003400000,
       "tag": "0009_lab_team",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798005400000,
+      "tag": "0010_review_signatures",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798010000000,
+      "tag": "0011_session_reviews",
+      "breakpoints": true
     }
   ]
 }

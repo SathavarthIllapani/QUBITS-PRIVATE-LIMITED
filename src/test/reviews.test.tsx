@@ -109,6 +109,7 @@ it("requires a reason for rejection", async () => {
       note: "redo",
     }),
   );
+  expect(screen.queryByLabelText("Confirm your password")).toBeNull();
 });
 it("shows the snapshot and allows approval", async () => {
   await mount("reviewer", "under review");
@@ -117,6 +118,7 @@ it("shows the snapshot and allows approval", async () => {
   await waitFor(() =>
     expect(rpc).toHaveBeenCalledWith("review_action", { op: "approve", target: "run", note: "" }),
   );
+  expect(screen.queryByLabelText("Confirm your password")).toBeNull();
 });
 it("locks completed decisions", async () => {
   await mount("reviewer", "approved");
