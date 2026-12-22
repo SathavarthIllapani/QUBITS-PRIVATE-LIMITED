@@ -119,3 +119,32 @@ it("rejects missing rows", async () => {
   mock(2);
   await expect(loadRecords("user", blank)).rejects.toThrow();
 });
+it("includes the recorded name, time and receipt in summary exports", () => {
+  const record = formatRecord({
+    ...sample,
+    run_reviews: {
+      state: "approved",
+      reviewer_id: "b",
+      signed_name: "Demo Reviewer",
+      signature_id: "receipt-id",
+      decided_at: sample.created_at,
+    },
+    run_audit: [
+      ...sample.run_audit,
+      {
+        event_id: 2,
+        kind: "approved",
+        actor_id: "b",
+        occurred_at: sample.created_at,
+        detail: null,
+      },
+    ],
+  });
+  const report = consolidate([record], blank);
+  expect(report.audit).toContainEqual(["R1 · Signed by", "Demo Reviewer"]);
+  expect(report.audit).toContainEqual([
+    "R1 · Signed at",
+    new Date(sample.created_at).toISOString(),
+  ]);
+  expect(buildReportHtml(report)).toContain("receipt-id");
+});

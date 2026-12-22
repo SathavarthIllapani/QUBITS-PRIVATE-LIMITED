@@ -1,3 +1,4 @@
+import { Receipt } from "./SignDecision";
 import {
   useLabels,
   version,
@@ -15,6 +16,8 @@ import { describeRun, emptyFilters, listRuns, pageSize, type Run } from "@/lib/c
 
 type Member = { user_id: string; role: "admin" | "analyst" | "reviewer" | "inactive" };
 type Item = {
+  signed_name?: string | null;
+  signature_id?: string | null;
   run: Run;
   reviewer_id: string;
   state: "submitted" | "under review" | "approved" | "rejected";
@@ -77,6 +80,8 @@ export default function Reviews({ user, focus }: { user: string; focus?: string 
   const mutation = useMutation({
     mutationFn: request,
     onSuccess: async (_, action) => {
+      for (const scope of ["reports", "team", "review-drafts", "run-audit"])
+        void client.invalidateQueries({ queryKey: [scope] });
       if (action.op === "role") {
         setMember("");
         setRole("analyst");
@@ -342,7 +347,7 @@ function Review({
   busy: boolean;
   act: (a: Action) => void;
 }) {
-  const [note, setNote] = useState("");
+  const [comment, setComment] = useState("");
   const { run } = item;
   useEffect(() => {
     if (focused) document.getElementById("review-" + run.id)?.scrollIntoView?.({ block: "center" });
@@ -385,6 +390,14 @@ function Review({
         {item.state !== "rejected" && item.comment && (
           <p className="whitespace-pre-wrap">Reviewer comment · {item.comment}</p>
         )}
+        {item.decided_at && (
+          <Receipt
+            id={run.id}
+            name={item.signed_name}
+            receipt={item.signature_id}
+            time={item.decided_at}
+          />
+        )}
         {!report ? (
           <p role="alert">Report unreadable. Review blocked.</p>
         ) : (
@@ -409,31 +422,36 @@ function Review({
               </Button>
             )}
             {assigned && item.state === "under review" && (
-              <>
+              <div className="space-y-3">
                 <textarea
-                  className={field + " w-full"}
+                  className="w-full rounded-lg border p-3"
                   aria-label="Reviewer comment"
                   placeholder="Comment (required for rejection)"
                   maxLength={1500}
-                  value={note}
-                  onChange={(e) => setNote(e.target.value)}
+                  disabled={busy}
+                  value={comment}
+                  onChange={(e) => setComment(e.target.value)}
                 />
+                <p className="text-sm">
+                  Decisions are final for this version. Your account and the decision time will be
+                  recorded.
+                </p>
                 <div className="flex gap-2">
                   <Button
                     disabled={busy}
-                    onClick={() => act({ op: "approve", target: run.id, note: note.trim() })}
+                    onClick={() => act({ op: "approve", target: run.id, note: comment.trim() })}
                   >
                     Approve
                   </Button>
                   <Button
                     variant="destructive"
-                    disabled={busy || !note.trim()}
-                    onClick={() => act({ op: "reject", target: run.id, note: note.trim() })}
+                    disabled={busy || !comment.trim()}
+                    onClick={() => act({ op: "reject", target: run.id, note: comment.trim() })}
                   >
                     Reject
                   </Button>
                 </div>
-              </>
+              </div>
             )}
           </>
         )}

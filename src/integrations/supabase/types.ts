@@ -230,6 +230,16 @@ export type Database = {
       lab_inbox: { Args: Record<PropertyKey, never>; Returns: Json };
       read_lab_notices: { Args: { notice_keys: string[] }; Returns: undefined };
       run_timeline: { Args: { selected_id: string }; Returns: Json };
+      review_signature: {
+        Args: {
+          target: string;
+          decision: string;
+          signer?: string;
+          reason?: string;
+          attested?: boolean;
+        };
+        Returns: string;
+      };
       review_action: {
         Args: { op: string; target?: string; person?: string; note?: string };
         Returns: Json;

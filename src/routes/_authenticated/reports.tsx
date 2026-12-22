@@ -1,3 +1,4 @@
+import { Receipt } from "@/components/dashboard/SignDecision";
 import {
   useLabels,
   version,
@@ -162,6 +163,14 @@ function Centre({ user }: { user: string }) {
                 {new Date(row.created_at).toLocaleString()} · Analyst {row.analyst_name} · Reviewer
                 {reviewer === "Unassigned" ? reviewer : reviewerName(reviewer, labels.data)}
               </p>
+              {(state === "approved" || state === "rejected") && (
+                <Receipt
+                  id={row.id}
+                  name={row.run_reviews?.signed_name}
+                  time={row.run_reviews?.decided_at}
+                  receipt={row.run_reviews?.signature_id}
+                />
+              )}
               {weightWarning(row.calculator_id, row.outputs) && (
                 <p className="rounded-lg bg-amber-50 p-3 text-amber-900">
                   {weightWarning(row.calculator_id, row.outputs)}

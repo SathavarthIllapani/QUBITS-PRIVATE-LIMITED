@@ -11,6 +11,9 @@ const metadata = z.object({
     .object({
       state: z.enum(["submitted", "under review", "approved", "rejected"]),
       reviewer_id: z.string(),
+      signed_name: z.string().nullish(),
+      signature_id: z.string().nullish(),
+      decided_at: z.string().nullish(),
     })
     .nullable(),
   run_audit: z
@@ -36,6 +39,15 @@ export function formatRecord(row: RecordRow) {
   if (ordered.at(-1)?.kind !== (review?.state ?? (row.previous_run ? "revised" : "saved")))
     throw Error("Incomplete audit trail");
   report.audit.push(["Approval", state], ["Reviewer account", reviewer]);
+  if (review?.signature_id) {
+    if (!review.signed_name || !review.decided_at) throw Error("Incomplete signature");
+    report.audit.push(
+      ["Signed by", review.signed_name],
+      ["Signed at", new Date(review.decided_at).toISOString()],
+      ["Signature receipt", review.signature_id],
+    );
+  } else if (state === "approved" || state === "rejected")
+    report.audit.push(["Signature", "No electronic signature recorded"]);
   if (row.previous_run) report.audit.push(["Previous report", row.previous_run]);
   const log = ordered.map(
     (e) =>
@@ -51,7 +63,7 @@ export async function loadRecords(user: string, scope: Scope) {
   let query = supabase
     .from("calculation_runs")
     .select(
-      "*,run_reviews(state,reviewer_id),run_audit(event_id,kind,actor_id,occurred_at,detail)",
+      "*,run_reviews(state,reviewer_id,signed_name,signature_id,decided_at),run_audit(event_id,kind,actor_id,occurred_at,detail)",
       { count: "exact" },
     )
     .eq("user_id", user);
